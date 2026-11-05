@@ -71,7 +71,7 @@ Self-check: After execution, could an outside reader reproduce the verification 
 
 ## How Principles Interact With Modes
 
-- **prompt-only / plan-only / prd-only / goal**: principles still shape the brief content. The future executor reads them via the brief, not via this file.
+- **prompt-only / plan-only / prd-only / goal**: principles still shape the generated contract. The future executor reads them via that output, not via this file.
 - **review-only**: principles 2 and 3 inform what counts as a real finding; principle 4 informs what verification gap to flag.
 - **analysis-first**: principles 1 and 4 are mandatory; the brief must name assumptions, blast radius, and verification before any high-risk edit.
 - **execution-after-confirmation**: all four principles apply during edits and final reporting.

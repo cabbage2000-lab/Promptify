@@ -41,7 +41,7 @@ Key files:
   - review-only: findings first; do not edit unless explicitly requested.
   - plan-only: produce the plan and stop.
   - prd-only: produce the PRD and stop; do not publish to an issue tracker.
-  - goal: produce only the goal block from `skills/promptify/shared/templates/goal.md` and stop.
+  - goal: produce only the goal prompt from `skills/promptify/shared/templates/goal.md` and stop without offering execution or activating a host Goal. Native Goal lifecycle requests belong to the host.
   - handoff: produce only the handoff prompt from `skills/promptify/shared/templates/handoff.md` and stop.
   - brainstorm: run the consensus loop and design gate from `skills/promptify/shared/brainstorm.md`; stop at the agreed design and offer the prd/plan/brief/execution handoff.
   - analysis-first: auto-enforced on high-risk signals.

@@ -12,7 +12,7 @@ Promptify 不是自动执行器，也不是安装器。它的核心价值是让�
 
 - 一个 Claude Code skill 包：`skills/promptify/SKILL.md`。
 - 一组 Markdown 共享规则与模板：`skills/promptify/shared/`。
-- 覆盖 bugfix、feature、prototyping、data analysis、evolve（进化优化）、refactor、test、review、docs、planning、PRD、handoff（会话交接）、brainstorm（头脑风暴）、long-running goal 等常见开发任务。
+- 覆盖 bugfix、feature、prototyping、data analysis、evolve（进化优化）、refactor、test、review、docs、planning、PRD、handoff（会话交接）、brainstorm（头脑风暴）、goal prompt（长期目标提示词）等常见开发任务。
 
 ## 什么时候使用 Promptify
 
@@ -104,10 +104,10 @@ promptify：当前改动 review 一下
 promptify：把当前讨论整理成 PRD
 promptify：支持团队模板覆盖的实现计划
 promptify：帮我想想怎么做团队知识库，还没想清楚
-promptify：把 docs/superpowers/plans/2026-05-13-promptify-mvp.md 跑成 long-running goal
+promptify：把 docs/superpowers/plans/2026-05-13-promptify-mvp.md 整理成长期目标提示词
 ```
 
-skill 会先生成紧凑 brief，再询问是否执行；PRD 模式会直接生成 PRD 并停止；头脑风暴模式会先用对话澄清想法，设计被认可后再提供后续产物选项。
+skill 会先生成紧凑 brief，再询问是否执行；PRD 模式会直接生成 PRD 并停止；goal 模式只生成长期目标提示词并停止，不询问是否执行；头脑风暴模式会先用对话澄清想法，设计被认可后再提供后续产物选项。
 
 ## 示例
 
@@ -123,7 +123,7 @@ promptify prompt-only：把“优化设置页加载速度”整理成 brief，�
 promptify plan-only：制定从 REST 迁移到 GraphQL 的实施计划
 promptify prd-only：把“团队模板覆盖”整理成 PRD
 promptify：删除旧权限表和迁移脚本
-promptify goal：按 docs/plans/cache-cleanup.md 持续推进
+promptify goal：为 docs/plans/cache-cleanup.md 起草长期目标提示词
 promptify handoff：换个会话继续刚才的任务
 promptify：帮我头脑风暴一下评审分配方案
 ```
@@ -362,29 +362,46 @@ analysis-first；涉及 deletion、permission、migration，执行任何 destruc
 先产出影响分析、依赖清单、验证方案和回滚计划；未经用户明确确认，不删除文件、不修改迁移、不移除权限路径。
 ```
 
-### Long-running Goal
+### Goal Prompt（长期目标提示词）
+
+使用 `promptify goal <任务>` 生成长期目标提示词，也可以用冒号分隔任务，如 `promptify goal: <任务>`。goal 模式负责整理长期任务契约，不启动原生 Goal，不保存执行状态、调度续跑或管理预算。
+
+生成后由用户另行提交给执行者。原生 `/goal` 是否可用以及如何管理生命周期，由宿主决定。下面的前缀和英文标签是 Promptify 的格式约定，不是宿主协议，也不表示所有宿主都支持该命令。本仓库仍然只提供 Claude Code skill，不提供 Codex adapter。
 
 输入：
 
 ```text
-promptify goal：按 docs/plans/cache-cleanup.md 持续推进
+promptify goal：为 docs/plans/cache-cleanup.md 起草长期目标提示词
 ```
 
 输出会类似：
 
 ```text
-目标：
-把 docs/plans/cache-cleanup.md 转换为可持续推进的 goal prompt，用于分阶段清理缓存相关工作。
+/goal 完成 docs/plans/cache-cleanup.md 范围内的缓存清理，每项验收标准均有验证证据。
 
-模式：
-goal；建立长期目标、阶段检查点和每轮执行边界。
+Scope:
+- 先读取 docs/plans/cache-cleanup.md；仅修改其中涉及的缓存模块及相关测试。
+- 无关重构和生产配置不在任务范围内。
 
-上下文：
-优先读取计划文档、缓存模块、测试命令和已知风险。
+Constraints:
+- 保持现有对外行为，保护无关用户改动。
+- 按 checkpoint 推进；每轮对照验收标准分析验证结果，根据证据选择最有希望缩小差距的下一步，记录改动、证据和选择理由，避免无新信息的重复尝试。
+- 先用范围内的阅读、实验或测试消除技术不确定性；目标、验收或授权上的关键歧义无法从现有上下文消除时，再询问用户。
 
-要求：
-拆分可验证的小步骤，记录当前阶段、下一步、阻塞点和验证结果；每轮执行都避免扩大到计划之外的重构。
+Done when:
+以下条件全部满足且约束未被违反，才可报告完成：
+1. 计划中范围内的每项验收标准都有对应结果与证据。
+2. 执行计划或仓库中记录的缓存测试及必要检查，记录准确命令和通过结果。
+3. 汇报改动文件、验证证据、风险与剩余事项。
+
+Stop if:
+- 经范围内调查仍缺少必要计划、验证依据或关键决策，且必须由用户或外部提供：说明缺失信息和影响。
+- 需要破坏性操作、生产变更或扩大范围：先说明操作并获得明确确认。
+- 约束内已无可行下一步：说明尝试、证据及解除阻塞所需的信息。连续验证失败本身不是停止理由。
+- 停止时区分已验证完成项、未完成项和停止原因；部分完成、阻塞或预算耗尽都不等于目标完成。
 ```
+
+“持续执行”“直到测试通过”本身不会触发 goal 模式。启动或管理原生 Goal 的请求交由宿主处理。若目标、范围和验证方式已经明确，可以直接使用宿主；Promptify 的价值是统一生成格式，不是增加执行能力。
 
 ### 会话交接
 

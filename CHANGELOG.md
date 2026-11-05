@@ -6,6 +6,22 @@ Promptify uses this file as the canonical version record. Versions follow SemVer
 - MINOR: new templates, modes, or notable workflow behavior.
 - MAJOR: breaking layout or behavior changes.
 
+## 0.7.0 - 2026-11-05
+
+### Changed
+
+- Kept `promptify goal <task>` as the goal prompt entry, with an optional colon before the task. Clarified that it drafts a long-running task contract and stops; native Goal activation, persistence, continuation, lifecycle controls, and budget accounting belong to the host.
+- Refined routing so duration cues such as "keep going" or "until done" do not select goal mode by themselves, and native Goal lifecycle requests are not intercepted as prompt generation.
+- Strengthened goal prompts with evidence-driven iteration, investigation of resolvable uncertainty, explicit authorization and blocker conditions, and completion only when all acceptance criteria are verified and constraints remain intact. Repeated failures alone no longer imply stopping; partial progress, blockers, and exhausted budgets are reported separately from completion.
+
+### Fixed
+
+- Aligned the skill flow and bilingual README examples with the goal template's single-block output, without a compact brief wrapper or execution question. Clarified that `/goal` and English labels are formatting conventions rather than a guarantee of host compatibility.
+
+### Added
+
+- Recorded ADR 0006 for the goal prompt and host execution boundary, and expanded manual QA cases for routing, iteration, stopping, completion, and explicit budgets.
+
 ## 0.6.0 - 2026-09-20
 
 ### Added

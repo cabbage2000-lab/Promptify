@@ -37,14 +37,17 @@ The lightweight classification step that maps user intent to a task type and tem
 A Markdown source under `shared/templates/` that provides task-specific brief content. Templates are sources for generated briefs, not standalone execution plans.
 
 **Goal prompt**:
-A durable `/goal` prompt for long-running work. It is larger than a compact brief and must include concrete done criteria and stop conditions.
+A structured long-running task contract (长期目标提示词) for a future executor, with scope, constraints, verifiable done criteria, and stop conditions. It is text, not a running or persisted host Goal. The `/goal` prefix and English section labels are Promptify's output convention; host support determines whether the prefix can activate a native Goal.
+
+**Goal mode**:
+A mode invoked with `promptify goal <task>` (with an optional colon before the task) that generates exactly one goal prompt and stops without editing, executing, or offering execution. Native Goal state, continuation, lifecycle controls, and budget accounting belong to the host, not Promptify.
 
 **Handoff prompt**:
 A paste-ready continuation prompt generated from the current session's progress. It lets a task resume in a fresh window when the current context is near full or the host model is drifting. It includes context to read first, completed progress, the stopping point, next steps, constraints, done criteria, and stop conditions.
 _Avoid_: session export, full transcript, checkpoint file.
 
 **Handoff-prompt mode**:
-A mode that outputs only a handoff prompt and stops. It reviews current session history and does minimal read-only project discovery, but does not edit files or continue into execution. It is the session-continuation counterpart to goal-prompt mode.
+A mode that outputs only a handoff prompt and stops. It reviews current session history and does minimal read-only project discovery, but does not edit files or continue into execution. It is the session-continuation counterpart to goal mode.
 
 **Brainstorm mode**:
 A mode that turns a vague idea into an agreed design through a structured conversation before any brief, PRD, or plan is generated. It runs the consensus loop, classifies work into scale tiers, and enforces the design gate. Defined in `shared/brainstorm.md`.
@@ -98,6 +101,7 @@ _Avoid_: vague success language such as "make it work".
 - Safety rules decide whether a brief needs a safety gate or analysis-first handling.
 - Context discovery tells the host assistant what to inspect before filling or executing a brief.
 - PRD mode turns current context into a product requirement document and stops before implementation.
+- Goal mode prepares a task contract for the user to submit separately; generating it does not activate a host Goal.
 - The evolution loop turns a confirmed evolve brief into a generational optimization run driven by its evaluation contract.
-- Handoff-prompt mode compresses current session progress into a paste-ready continuation prompt for a fresh window; it is the session-continuation counterpart to goal-prompt mode.
+- Handoff-prompt mode compresses current session progress into a paste-ready continuation prompt for a fresh window; it is the session-continuation counterpart to goal mode.
 - Brainstorm mode turns a vague idea into an agreed design; the approved design becomes the input to PRD, plan, or brief generation, or to bounded execution.

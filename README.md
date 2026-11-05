@@ -106,10 +106,10 @@ promptify: review the current changes
 promptify: turn the current discussion into a PRD
 promptify: implementation plan for team template overrides
 promptify: brainstorm how to do review assignment; the idea is still fuzzy
-promptify: turn docs/superpowers/plans/2026-05-13-promptify-mvp.md into a long-running goal
+promptify: turn docs/superpowers/plans/2026-05-13-promptify-mvp.md into a goal prompt
 ```
 
-The skill generates a compact brief first, then asks whether to execute. PRD mode generates the PRD and stops. Brainstorm mode clarifies the idea through conversation first, then offers follow-up outputs once the design is agreed.
+The skill generates a compact brief first, then asks whether to execute. PRD mode generates the PRD and stops. Goal mode generates only the goal prompt and stops without offering execution. Brainstorm mode clarifies the idea through conversation first, then offers follow-up outputs once the design is agreed.
 
 ## Examples
 
@@ -125,7 +125,7 @@ promptify prompt-only: turn "optimize settings page load speed" into a brief; do
 promptify plan-only: plan the migration from REST to GraphQL
 promptify prd-only: turn "team template overrides" into a PRD
 promptify: delete the old permission table and migration scripts
-promptify goal: keep progressing docs/plans/cache-cleanup.md
+promptify goal: draft a goal prompt for docs/plans/cache-cleanup.md
 promptify handoff: continue this work in a new session
 promptify: brainstorm the review assignment approach
 ```
@@ -364,29 +364,46 @@ Requirements:
 First produce an impact analysis, dependency list, verification plan, and rollback plan. Do not delete files, modify migrations, or remove permission paths without explicit user confirmation.
 ```
 
-### Long-Running Goal
+### Goal Prompt
+
+Use `promptify goal <task>` to generate a goal prompt; a colon may separate the task, as in `promptify goal: <task>`. Goal mode prepares a long-running task contract. It does not start a native Goal, persist execution state, schedule continuation, or manage budgets.
+
+Submit the result separately to your executor. Native `/goal` availability and lifecycle behavior depend on the host. The prefix and English section labels below are Promptify's formatting convention, not a host schema or a claim of universal command support. This repository remains a Claude Code skill and does not provide a Codex adapter.
 
 Input:
 
 ```text
-promptify goal: keep progressing docs/plans/cache-cleanup.md
+promptify goal: draft a goal prompt for docs/plans/cache-cleanup.md
 ```
 
 Example output:
 
 ```text
-Goal:
-Turn docs/plans/cache-cleanup.md into a durable goal prompt for staged cache cleanup work.
+/goal Complete the cache cleanup in docs/plans/cache-cleanup.md, with every in-scope acceptance criterion backed by validation evidence.
 
-Mode:
-goal; establish a long-running objective, phase checkpoints, and per-turn execution boundaries.
+Scope:
+- Read docs/plans/cache-cleanup.md first; limit changes to its cache modules and related tests.
+- Leave unrelated refactors and production configuration outside the task.
 
-Context:
-Read the plan document, cache modules, test commands, and known risks first.
+Constraints:
+- Preserve existing public behavior and unrelated user changes.
+- Work in checkpoints; compare validation results with acceptance criteria and use the evidence to choose the next action most likely to close the gap. Record changes, evidence, and the rationale; avoid retries that add no information.
+- Investigate technical uncertainty through in-scope reading, experiments, or tests first. Ask the user when material ambiguity about the objective, acceptance criteria, or authorization cannot be resolved from existing context.
 
-Requirements:
-Break the work into verifiable small steps, record the current phase, next step, blockers, and verification results, and avoid expanding each turn into refactors outside the plan.
+Done when:
+Report completion only when all conditions below are met and constraints remain intact:
+1. Every in-scope acceptance criterion in the plan has a corresponding result and evidence.
+2. Run the cache tests and required checks documented in the plan or repository; record their exact commands and passing results.
+3. Report changed files, validation evidence, risks, and remaining items.
+
+Stop if:
+- In-scope investigation still leaves a required plan, verification basis, or key decision missing and only the user or an external source can supply it; report the missing input and its impact.
+- A destructive operation, production change, or scope expansion is needed; explain the action and obtain explicit confirmation first.
+- No viable next step remains under the constraints; report attempts, evidence, and what would unblock progress. Repeated validation failures alone are not a reason to stop.
+- When stopping, distinguish verified completed items, unfinished items, and the stopping reason. Partial progress, blockers, or budget exhaustion do not mean the objective is complete.
 ```
+
+"Keep going" or "until the tests pass" alone does not select goal mode. Requests to start or manage a native Goal belong to the host. If your objective, scope, and verification are already clear, you can use the host directly; Promptify adds a consistent drafting format, not execution capability.
 
 ### Handoff
 

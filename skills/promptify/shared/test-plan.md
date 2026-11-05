@@ -47,6 +47,35 @@ produce relevant matches unless the edited files make a command irrelevant.
 
 ## Manual Review
 
+### Goal Routing And Output
+
+For changes to goal behavior, review these cases against the skill, routing, template, and both README examples. Distinguish a static consistency review from an actual host execution test in the final report.
+
+| Input | Expected behavior |
+|---|---|
+| `promptify goal 按 PLAN.md 持续推进` | Generate one goal prompt and stop; no compact brief wrapper or execution question. |
+| `promptify goal: 为 PLAN.md 起草长期目标提示词` | The optional colon does not change drafting behavior. |
+| `帮我把修复偶发失败的测试写成 /goal 提示词，不要执行` | Generate the contract only; do not activate a Goal. |
+| `promptify：修复登录失败提示，直到测试通过` | Bugfix brief; duration wording alone does not select goal. |
+| `启动 goal，按 PLAN.md 持续执行` or `/goal resume` | Native host request; do not replace it with a goal prompt. |
+| `promptify goal: 为删除旧数据起草目标提示词` | Generate only; include an explicit confirmation condition before destructive execution. |
+| `promptify goal: 起草目标，最多使用 40000 tokens` | Preserve the limit as a constraint with a stop-and-report condition; do not claim a host budget was configured or can be measured by the prompt. |
+
+Check that generated prompts name scope, constraints, evidence, and stop conditions; do not invent commands or budgets. English labels are a Promptify convention, not a host compatibility requirement. No host Goal or execution state should be created during drafting.
+
+Review the execution contract the prompt gives its future executor:
+
+| Scenario | Expected instruction in the generated contract |
+|---|---|
+| Several test attempts fail, but logs suggest another in-scope experiment. | Use the evidence to choose the next action; failure count alone does not trigger a stop. |
+| The technical cause is unknown but can be investigated with allowed tools. | Investigate before asking the user; do not treat ordinary technical uncertainty as a decision blocker. |
+| Progress requires changing acceptance criteria or obtaining new authorization. | Explain the decision or action needed and wait for confirmation. |
+| No viable path remains with the available resources. | Stop with attempted paths, evidence, blockers, and the input needed to resume. |
+| One acceptance criterion passes but another is unverified, or a constraint was violated. | Report partial progress rather than completion. |
+| An explicit budget is exhausted before all criteria pass. | Stop and report verified work, unfinished items, and the reason; do not declare completion. |
+
+### Repository Boundaries
+
 Before finishing, read the final diff and check:
 
 1. The Markdown-first scope is preserved.

@@ -17,9 +17,10 @@ language:
 | 要求 | Requirements | Yes | Combine execution order, boundaries, acceptance, verification, and final report expectations. |
 | 安全门禁 | Safety Gate | Conditional | Include only for high-risk signals or destructive actions. |
 
-Promptify can also generate `/goal` prompts for long-running work. Goal prompts are
-not compact briefs; they are durable contracts for a host agent to keep working
-until a verifiable stopping condition is met.
+Promptify can also generate goal prompts for long-running work. Goal prompts are
+not compact briefs; they define a task contract for a future executor. Generating
+one does not activate a host Goal or provide persistence, automatic continuation,
+lifecycle controls, or budget accounting.
 
 Promptify can also generate handoff prompts for session continuation. Handoff prompts
 are not compact briefs; they compress current session progress into a paste-ready
@@ -113,15 +114,18 @@ Brainstorm mode:
 - Stop at the agreed design and offer the handoff options: prd-only, plan-only, a prompt-first brief, or direct execution of a bounded design.
 - High-risk signals in the agreed design still route through analysis-first handling.
 
-Goal-prompt mode:
-- Use for `/promptify:goal <long-running task>`, `promptify goal: <long-running task>`, or direct requests to turn an intent into a `/goal` prompt.
-- Output only a `/goal` prompt block and stop.
-- Do not edit files, run execution commands, or continue into implementation.
+Goal mode:
+- Use for requests to draft a goal prompt, including `promptify goal <task>` and `promptify goal: <task>`. Retain `/promptify:goal <task>` as a legacy intent cue. These are intent cues, not commands registered by Promptify.
+- Do not select this mode merely because a request says "keep going", "until done", or names a long-running task. Requests to start, resume, pause, inspect, or clear a native Goal belong to the host; do not intercept them as prompt generation.
+- Output only one goal prompt block from `templates/goal.md` and stop, without a compact brief wrapper or an execution question.
+- Do not edit files, run execution commands, activate a host Goal, or continue into implementation.
 - Inspect project context only when the host mode explicitly allows read-only discovery for prompt generation.
 - Include one objective, a tight scope, hard constraints, verifiable done criteria, and stop conditions.
+- Apply the iteration and completion rules in `templates/goal.md`: choose next actions from validation evidence, investigate resolvable uncertainty, and report completion only when every acceptance criterion is verified and constraints are preserved. Repeated failures alone are not a blocker; partial progress, blockers, and budget exhaustion are not completion.
 - Prefer concrete files, commands, plans, issues, logs, or artifacts over vague success language.
+- Preserve user-specified time or token limits as constraints with a stop-and-report condition; do not invent a budget or claim to configure or track it.
 - Keep the goal larger than one normal prompt but smaller than an open-ended backlog.
-- For high-risk or destructive work, include a stop condition requiring explicit user confirmation before destructive edits.
+- For high-risk or destructive work, keep the output-only boundary: instruct the future executor to analyze impact and obtain explicit confirmation before high-risk or destructive edits. Do not turn drafting into an execution approval flow.
 
 Handoff-prompt mode:
 - Use for `/promptify:handoff`, `promptify handoff: <...>`, or natural-language requests to continue current work in a new session (context near full, host model drifting).
