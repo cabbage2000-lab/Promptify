@@ -34,7 +34,7 @@ The repository must not contain a runtime service, web UI, database, telemetry, 
 - Use `skills/promptify/shared/glossary.md` terminology consistently when editing docs, templates, or skill behavior.
 - Use `skills/promptify/shared/template-authoring.md` when changing `skills/promptify/shared/templates/` or the brief contract.
 - Match generated brief language to the user's input language while preserving technical identifiers in their original form.
-- Treat the `promptify` skill as the only entry point. There are no slash commands.
+- Treat `promptify` as the only skill entry point. Claude Code exposes it as `/promptify`. Keep mode selection inside the skill.
 - Record durable product-boundary decisions in `docs/adr/`; record rejected recurring feature directions in `docs/out-of-scope/`.
 
 ## Safety And Scope
@@ -49,17 +49,9 @@ The repository must not contain a runtime service, web UI, database, telemetry, 
 
 ## Verification
 
-After changing shared templates, the SKILL.md, or any of the markdown docs:
-
-```bash
-rg -n "目标：|模式：|上下文：|要求：" skills/promptify/shared/templates -g '!prd.md'
-rg -n "问题陈述：|解决方案：|用户故事：|实现决策：|测试决策：|非目标：|补充说明：" skills/promptify/shared/templates/prd.md
-rg -n "analysis-first|prompt-only|review-only|plan-only|prd-only|shared/templates" skills
-rg -n "T[B]D|T[O]DO|implement late[r]|fill in detail[s]" skills/promptify/shared skills README.md README.zh-CN.md AGENTS.md CLAUDE.md
-git diff --check HEAD
-```
-
-The compact core-block scan should find the compact required blocks in each non-PRD template. The PRD scan should find the PRD core sections. The skill scan should find mode names and shared template references. The unfinished-marker scan should produce no output. If a check is not relevant to the files you changed, state why in the final report.
+After changing the skill, shared templates, or repository Markdown, follow the
+[Promptify test plan](skills/promptify/shared/test-plan.md). Run the applicable
+checks and report any skipped checks and why.
 
 ## Git Notes
 

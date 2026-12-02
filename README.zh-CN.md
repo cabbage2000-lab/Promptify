@@ -27,9 +27,9 @@ Promptify 和 Claude Code 的关系更像前置导航与执行引擎：Promptify
 ## 行为
 
 - 把短意图分类后，按 `skills/promptify/shared/task-routing.md` 路由到合适的模板。
-- 先按 `skills/promptify/shared/context-discovery.md` 探索最小必要项目上下文，再生成紧凑 brief。
+- 根据选定模式决定读取哪些项目上下文，以及交付什么产物。
 - brief 生成语言跟随用户输入：中文输入生成中文，英文输入生成英文；技术标识、命令、路径保留原文。
-- 高风险输入（deletion、migration、payment、permission、auth、security、production、mass update、rewrite、purge 等）进入 analysis-first 模式，destructive edits 前必须明确确认。
+- 高风险改动进入执行前先走 analysis-first 并取得明确确认。仅输出的模式在交付物中记录适用风险。
 - 默认 prompt-first：先输出 brief，再询问是否执行。用户可以在请求里显式声明 `prompt-only`、`review-only`、`plan-only`、`prd-only`、`brainstorm` 或 `goal` 模式。
 
 ## 目录结构
@@ -57,6 +57,7 @@ promptify/
         context-discovery.md
         evolution-loop.md
         glossary.md
+        principles.md
         safety.md
         template-authoring.md
         task-routing.md
@@ -83,31 +84,42 @@ promptify/
 
 ## 安装
 
-Promptify 以仓库形态分发，没有 npm 包、安装器或自动注册。把仓库放到 Claude Code 能识别 skill 的位置即可。
-
-推荐：把仓库 clone 到一个稳定位置，然后让 Claude Code 加载它的 `skills/`。例如：
+先把 Promptify 克隆到一个稳定位置。
 
 ```bash
-git clone <repo-url> ~/promptify
+git clone https://github.com/cabbage2000-lab/Promptify.git ~/promptify
+```
+
+如果需要在多个项目中使用，把整个 Skill 目录链接到个人的 `~/.claude/skills/`。
+
+```bash
+mkdir -p ~/.claude/skills
 ln -s ~/promptify/skills/promptify ~/.claude/skills/promptify
 ```
 
-或者把整个仓库直接放在项目里作为项目级 skill。无论哪种方式，请保持 `shared/` 在 `skills/promptify/` 目录内。
+如果只在一个项目中使用，在该项目的根目录运行以下命令。
+
+```bash
+mkdir -p .claude/skills
+ln -s ~/promptify/skills/promptify .claude/skills/promptify
+```
+
+选择一种安装范围即可。链接整个 Skill 目录会将 `SKILL.md` 与 `shared/` 一同交给 Claude Code。
 
 ## 使用
 
-在 Claude Code 中描述你的开发意图，并要求使用 `promptify` skill 处理。例如：
+在工作项目中启动 Claude Code，输入 `/promptify <任务>` 调用 Skill。也可以在自然语言请求中指定使用 Promptify。
 
 ```text
-用 promptify 处理：修复登录失败提示
+/promptify 修复登录失败提示
 promptify：当前改动 review 一下
 promptify：把当前讨论整理成 PRD
 promptify：支持团队模板覆盖的实现计划
 promptify：帮我想想怎么做团队知识库，还没想清楚
-promptify：把 docs/superpowers/plans/2026-05-13-promptify-mvp.md 整理成长期目标提示词
+/promptify goal: 起草长期目标提示词，补齐 Promptify 安装说明并验证两种安装方式
 ```
 
-skill 会先生成紧凑 brief，再询问是否执行；PRD 模式会直接生成 PRD 并停止；goal 模式只生成长期目标提示词并停止，不询问是否执行；头脑风暴模式会先用对话澄清想法，设计被认可后再提供后续产物选项。
+默认流程先展示紧凑 brief，再询问是否执行。Prompt-only、review-only、plan-only、PRD、goal 和 handoff 请求在交付所选产物后结束。头脑风暴先通过对话澄清想法，设计获认可后再提供后续选项。
 
 ## 示例
 
@@ -197,7 +209,7 @@ promptify：给设置页草几个布局设计看看
 先生成 brief 并询问是否进入执行阶段。
 
 上下文：
-优先摸清并沿用项目既有技术栈——UI 框架及其路由 API、组件库、样式系统、路由约定，再定位设置页及其可用数据。项目无既有技术栈时，默认优先：Next.js / React + TypeScript + Tailwind CSS + shadcn/ui；交互优先 React Hooks（复杂状态再上 Zustand，服务端状态用 React Query）；Mock 用 MSW + Faker.js（固定 seed）；图表用 Recharts（复杂可视化再上 ECharts）。
+先摸清并沿用项目既有技术栈，包括路由、组件库和样式系统，再定位设置页及其可用数据。新项目采用用户选定的技术栈。项目没有既有技术栈且用户未指定时，使用 Next.js / React + TypeScript + Tailwind CSS + shadcn/ui。交互优先用 React Hooks，复杂状态用 Zustand，服务端状态用 React Query。Mock 用 MSW + Faker.js 并固定 seed，图表用 Recharts，复杂可视化用 ECharts。
 
 要求：
 做 3 个结构迥异的变体（布局、信息层级、主操作不同，而非仅换色），命名 VariantA/VariantB/VariantC，在单一路由经 ?variant= 切换并配浮动切换栏（方向键、改写 URL、生产构建隐藏）。保持一次性：不持久化、不接真实写操作、不加测试。最终汇报访问地址与 ?variant= 键、胜出变体，以及“删除或吸收”的处置建议。
@@ -248,13 +260,13 @@ promptify：把这个分类 prompt 的准确率优化到 90%
 评估契约：每代用项目现有评分脚本运行候选 prompt，从其 JSON 输出读取准确率；进化前先对原始 prompt 评估一次，记为 gen 0 基线。停止条件：达到目标值、代数用尽、或连续 2 代无提升；预算不符可在此调整。
 
 模式：
-先生成 brief 并询问是否进入执行阶段。执行将在本项目创建 .claude/agents/evolve-meta.md、.claude/agents/evolve-feedback.md 与 .claude/workflows/ 循环脚本，并运行多代多 agent 的高成本循环——启动前需确认成本。
+先展示 brief，启动多代循环前请用户确认成本。两种执行方式都创建 .claude/agents/evolve-meta.md 和 .claude/agents/evolve-feedback.md。支持 Workflow 时创建 .claude/workflows/ 循环脚本，否则由主会话顺序运行同一个循环。
 
 上下文：
 被进化产物及其当前内容、现有评分命令与标注数据、运行环境依赖，以及 shared/evolution-loop.md 中的编排契约。
 
 要求：
-按 shared/evolution-loop.md 执行：evolve-meta 写出第 1 代；每代由固定评估命令评分写入 score.json 并追加进 history.md；evolve-feedback 再写 improvement.md 与下一代，不重复历史中已失败的尝试。进化只发生在 evolve-runs/run_<id>/ 的副本上——运行期间绝不修改原始 prompt 文件。最终汇报含 gen 0 基线的分数曲线、最优代及其相对基线的差异、各代改进要点、复跑与续跑方式；经明确确认后才把最优代回写 prompts/classifier.md。
+按 shared/evolution-loop.md 执行。先把评估契约和 gen 0 基线记录在 history.md。evolve-meta 写出第 1 代，每代的分数进入 score.json 并追加到 history.md。evolve-feedback 读完整历史，写 improvement.md 和下一代。候选改动放在 evolve-runs/run_<id>/ 的副本中。汇报分数曲线、最优代及其差异、各代改进与运行目录。用了 Workflow 就给出脚本与参数，否则给出主会话的续跑起点。得到明确确认后才将最优代回写 prompts/classifier.md。
 ```
 
 ### Refactor
@@ -491,7 +503,7 @@ skill 会一次只问一个聚焦问题（目的、受众、约束、成功标�
 
 ## 安全规则
 
-详见 `skills/promptify/shared/safety.md`。高风险任务（deletion、migration、payment、permission、auth、security、production、mass update、rewrite、purge）会先进入 analysis-first 模式，destructive edits 前必须显式确认。
+详见 `skills/promptify/shared/safety.md`。执行删除、迁移、修改权限或生产配置等高风险操作前，先分析影响并取得明确确认。
 
 ## 项目边界
 
@@ -505,17 +517,8 @@ Promptify 的边界记录在 `docs/adr/0001-markdown-first-single-entry.md`。�
 
 ## Manual QA
 
-修改 shared 模板或 SKILL.md 后，至少运行：
-
-```bash
-rg -n "目标：|模式：|上下文：|要求：" skills/promptify/shared/templates -g '!prd.md'
-rg -n "问题陈述：|解决方案：|用户故事：|实现决策：|测试决策：|非目标：|补充说明：" skills/promptify/shared/templates/prd.md
-rg -n "analysis-first|prompt-only|review-only|plan-only|prd-only|shared/templates" skills
-rg -n "T[B]D|T[O]DO|implement late[r]|fill in detail[s]" skills/promptify/shared skills README.md README.zh-CN.md AGENTS.md CLAUDE.md
-git diff --check HEAD
-```
-
-第一条应能在每个 compact brief 模板里找到紧凑核心块。第二条应能找到 PRD 核心段。第三条应能找到 mode 名称和 shared template 引用。未完成标记扫描应无输出。
+修改 Skill、模板或文档后，按 [Promptify 测试计划](skills/promptify/shared/test-plan.md)
+运行适用的命令和手工用例。
 
 ## 限制
 

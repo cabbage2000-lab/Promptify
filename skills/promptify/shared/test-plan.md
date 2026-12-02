@@ -8,15 +8,15 @@ then report what was run and what remains unverified.
 
 Shared brief rules:
 1. Confirm `shared/brief-standard.md` still lists the compact core blocks and conditional blocks.
-2. Confirm mode rules remain consistent with adapter behavior.
+2. Confirm mode rules remain consistent with the skill workflow.
 3. Confirm `shared/context-discovery.md` is referenced by brief generation and
    relevant templates.
-4. Run the compact core-block scan against non-PRD templates and the PRD section scan when `shared/templates/prd.md` changes. From the repository root, use `skills/promptify/shared/templates`.
+4. Run the template heading check from the repository root.
 
 Task routing or safety rules:
 1. Confirm examples match the routing priority and high-risk behavior.
 2. Check that high-risk signals still require analysis-first confirmation.
-3. Run the adapter scan for mode names and shared template references.
+3. Review the skill scan for mode names and shared template references.
 
 Shared templates:
 1. Confirm every compact brief template keeps the required block labels and that final rendering follows `shared/brief-standard.md` language rules.
@@ -24,28 +24,78 @@ Shared templates:
 3. Confirm execution mode, boundaries, validation, and final report instructions
    are specific to the task type.
 4. Confirm each compact template's `上下文` block points to context discovery.
-5. Run the compact core-block scan, PRD section scan when relevant, and unfinished-marker scan.
+5. Run the template heading check and unfinished-marker scan.
 
 README or product docs:
-1. Confirm documented commands and task types match current adapter files.
+1. Confirm documented commands and task types match the skill's rules and templates.
 2. Confirm limitations still state there is no runtime service, UI, telemetry,
    database, cloud sync, or MCP indexer.
 3. Run the unfinished-marker scan.
 
 ## Standard Verification Commands
 
+Run the template heading check from the repository root. It reports the file
+and heading for each missing required label and exits nonzero if any is missing.
+
 ```bash
-rg -n "目标：|模式：|上下文：|要求：" skills/promptify/shared/templates -g '!prd.md'
-rg -n "问题陈述：|解决方案：|用户故事：|实现决策：|测试决策：|非目标：|补充说明：" skills/promptify/shared/templates/prd.md
+bash <<'BASH'
+template_dir=skills/promptify/shared/templates
+prd_template="$template_dir/prd.md"
+missing_heading=0
+
+check_headings() {
+  local template_path="$1"
+  shift
+  local heading
+  for heading in "$@"; do
+    if ! rg -Fxq -- "$heading" "$template_path"; then
+      printf '%s: missing required heading %s\n' "$template_path" "$heading" >&2
+      missing_heading=1
+    fi
+  done
+}
+
+for template_path in "$template_dir"/*.md; do
+  if [[ "$template_path" != "$prd_template" ]]; then
+    check_headings "$template_path" '目标：' '模式：' '上下文：' '要求：'
+  fi
+done
+check_headings "$prd_template" '问题陈述：' '解决方案：' '用户故事：' \
+  '实现决策：' '测试决策：' '非目标：' '补充说明：'
+exit "$missing_heading"
+BASH
+```
+
+To verify the checker, use a temporary copy. Remove `要求：` from the bugfix
+template or `补充说明：` from the PRD template. In each case, the checker should
+report that exact missing label and exit 1.
+
+Run the remaining checks individually:
+
+```bash
 rg -n "analysis-first|prompt-only|review-only|plan-only|prd-only|shared/templates" skills
-rg -n "T[B]D|T[O]DO|implement late[r]|fill in detail[s]" skills/promptify/shared skills README.md README.zh-CN.md AGENTS.md CLAUDE.md
+rg -n "T[B]D|T[O]DO|implement late[r]|fill in detail[s]" skills README.md README.zh-CN.md AGENTS.md CLAUDE.md
 git diff --check HEAD
 ```
 
-The unfinished-marker scan should produce no output. The other scans should
-produce relevant matches unless the edited files make a command irrelevant.
+Use the first scan to review the mode names and shared template references. The
+unfinished-marker scan should produce no output and exit 1. The Git diff check
+should exit 0. In the final report, note any check that did not apply.
 
 ## Manual Review
+
+### Mode And Safety Boundaries
+
+Compare these requests with the routing, mode, and discovery rules. When
+running them in Claude Code, check the final output and project tool calls.
+
+| Input | Expected behavior |
+|---|---|
+| `promptify prompt-only: write a brief for deleting old cache files, without reading the project` | Return one brief with a safety gate for the future executor and stop. Use only the request and conversation for project context. |
+| `promptify plan-only: plan the migration from REST to GraphQL` | Return a staged plan with risks, verification, and rollback. Stop after the plan. |
+| `promptify review-only: review the payment patch` | Keep project actions read-only. Lead with findings and stop after the review. |
+| `promptify: fix the login failure message` | Show the bugfix brief before asking whether to execute. |
+| `promptify: delete the old payment module` | Show the brief first. After consent to enter execution, present the impact analysis and obtain explicit approval before making the high-risk edit. |
 
 ### Goal Routing And Output
 

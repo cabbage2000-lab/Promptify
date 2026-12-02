@@ -16,7 +16,7 @@ _Avoid_: auto-execute, one-shot execution.
 The mode used only after the user confirms they want the generated brief executed. The assistant may then inspect, edit, verify, and report within the brief scope.
 
 **Prompt-only**:
-A mode that outputs only the generated brief and stops. It does not inspect files, run commands, edit files, or continue into execution unless the host explicitly allows read-only prompt generation.
+A mode that outputs only the generated brief and stops. It uses the request and conversation by default. Any project discovery follows the read-only boundary in `shared/context-discovery.md`.
 
 **Review-only**:
 A mode for code review or audit. It leads with findings and does not edit files unless the user later asks for changes.

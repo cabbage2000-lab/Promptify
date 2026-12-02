@@ -62,7 +62,7 @@ Before filling a generated brief:
 ## Mode Rules
 
 Guided prompt-first mode:
-- Default `/promptify <short task>` behavior.
+- Default `/promptify <short task>` behavior for requests without a selected output-only or brainstorm mode.
 - Output the compact generated brief first.
 - Ask the user whether to enter the execution stage.
 - Do not edit files or run execution commands before the user confirms.
@@ -78,10 +78,13 @@ Execution-after-confirmation mode:
 - Report changed files, behavior changes, verification results, risks, and follow-ups.
 
 Prompt-only mode:
-- Compatibility behavior for `/promptify:generate <short task>` and `promptify generate: <short task>`.
-- Output only the generated brief.
-- Do not read files, run commands, edit files, or continue into execution.
+- Use when the user asks for only a brief, including explicit `prompt-only` cues. Recognize `/promptify:generate <short task>` and `promptify generate: <short task>` as legacy intent cues.
+- Use the request and conversation by default. Follow the prompt-only boundary in `shared/context-discovery.md` for optional read-only project discovery.
+- Output only the generated brief and stop.
 - Include verification and safety expectations for the future executor.
+
+Polish mode:
+- Follow `shared/polish.md` for three concise natural-language prompts with one default recommendation. This output-only mode uses the source text and conversation and stops before project discovery or brief generation.
 
 Analysis-first mode:
 - Inspect relevant context and identify impact.
@@ -89,15 +92,15 @@ Analysis-first mode:
 - Report affected files, modules, likely blast radius, and a proposed safe plan.
 
 Review-only mode:
-- Use a code-review stance.
-- Lead with findings.
+- Use for a request to review or audit. Follow `shared/templates/review.md` and keep discovery and verification read-only.
+- Lead with findings and stop after the review.
 - Prioritize bugs, regressions, security risks, and missing tests.
 - Keep summaries secondary.
 
 Plan-only mode:
+- Use for a request for an implementation plan or staged design.
 - Investigate relevant code and constraints when allowed by the host.
-- Produce a staged implementation plan.
-- Do not edit code unless the user explicitly asks to continue.
+- Produce the staged plan from `shared/templates/plan.md` and stop.
 
 PRD-only mode:
 - Use when the user asks to turn current conversation, a feature idea, or project context into a PRD.
@@ -112,14 +115,14 @@ Brainstorm mode:
 - Run the consensus loop, scale-tier classification, and design gate from `shared/brainstorm.md`; ask one focused question at a time and reflect understanding back before designing.
 - Do not generate a compact brief from an unagreed idea; do not edit files or run execution commands before the design gate is satisfied.
 - Stop at the agreed design and offer the handoff options: prd-only, plan-only, a prompt-first brief, or direct execution of a bounded design.
-- High-risk signals in the agreed design still route through analysis-first handling.
+- Execution of a high-risk design requires analysis-first handling.
 
 Goal mode:
 - Use for requests to draft a goal prompt, including `promptify goal <task>` and `promptify goal: <task>`. Retain `/promptify:goal <task>` as a legacy intent cue. These are intent cues, not commands registered by Promptify.
 - Do not select this mode merely because a request says "keep going", "until done", or names a long-running task. Requests to start, resume, pause, inspect, or clear a native Goal belong to the host; do not intercept them as prompt generation.
 - Output only one goal prompt block from `templates/goal.md` and stop, without a compact brief wrapper or an execution question.
 - Do not edit files, run execution commands, activate a host Goal, or continue into implementation.
-- Inspect project context only when the host mode explicitly allows read-only discovery for prompt generation.
+- Follow the prompt-only discovery boundary in `shared/context-discovery.md` for any project reads.
 - Include one objective, a tight scope, hard constraints, verifiable done criteria, and stop conditions.
 - Apply the iteration and completion rules in `templates/goal.md`: choose next actions from validation evidence, investigate resolvable uncertainty, and report completion only when every acceptance criterion is verified and constraints are preserved. Repeated failures alone are not a blocker; partial progress, blockers, and budget exhaustion are not completion.
 - Prefer concrete files, commands, plans, issues, logs, or artifacts over vague success language.

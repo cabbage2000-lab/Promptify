@@ -37,6 +37,6 @@ For high-risk or destructive actions, ask for confirmation before editing. Inclu
 
 Destructive actions require clear confirmation such as `确认删除` or `continue with deletion`.
 
-## Prompt-Only Safety
+## Safety In Output-Only Modes
 
-Prompt-only mode still detects high-risk signals. Generated prompts for high-risk tasks must instruct the future host assistant to start with impact analysis and request confirmation before destructive edits.
+Keep the selected output and stopping point when it describes high-risk work. Include relevant risks in findings and plans. In generated prompts for high-risk tasks, direct the future executor to analyze impact and obtain explicit confirmation before high-risk or destructive edits.

@@ -1,21 +1,20 @@
 # Promptify Evolution Loop
 
 Use this guide when filling an evolve brief and again when the user confirms
-execution. It maps the SIA-style self-improvement pattern (generate →
-execute → score → improve, generation by generation) onto Claude Code
-primitives: a Workflow script holds the deterministic generation loop, and two
-custom subagents hold the roles. The host assistant generates every
-orchestration file inside the user's target project; this repository ships
-only this Markdown contract.
+execution. Two custom subagents generate and improve candidates. When Workflow is
+available, a script coordinates those roles and the evaluator. Otherwise, run
+the loop sequentially from the main session using the same roles and evaluation
+contract. In the brief, name the orchestration method and files it will
+create. After the user confirms the cost, create the files in the target project.
 
 ## Role Mapping
 
 | Role | Responsibility | Claude Code primitive |
 |---|---|---|
-| Orchestrator | generation loop, stop conditions, final result | Workflow script in `.claude/workflows/` |
+| Orchestrator | generation loop, stop conditions, final result | Workflow script in `.claude/workflows/` when available, otherwise the main session |
 | evolve-meta | produce generation 1 from the task statement, baseline artifact, and evaluation contract | custom subagent in `.claude/agents/evolve-meta.md` |
 | evolve-feedback | read the previous generation, its score, and the full history; write `improvement.md` and the next generation | custom subagent in `.claude/agents/evolve-feedback.md` |
-| Evaluator | run the evaluation contract for one generation, write `gen_<n>/score.json`, append the entry to `history.md`, and return a structured score | lightweight `agent()` call inside the workflow |
+| Evaluator | run the evaluation contract for one generation, write `gen_<n>/score.json`, append the entry to `history.md`, and return a structured score | lightweight `agent()` call in a Workflow, otherwise the main session runs the same evaluation contract |
 
 ## Evaluation Contract
 
@@ -45,10 +44,12 @@ evolve-runs/run_<id>/
     improvement.md    # analysis and plan written by evolve-feedback (gen 2+)
 ```
 
-`history.md` is the loop's memory, owned by the evaluator: after scoring a
-generation it appends one entry (generation, score, change summary, lesson),
-and evolve-feedback must read it before writing the next generation so failed
-approaches are not repeated.
+Record the original artifact and evaluation contract in `history.md` before
+scoring gen 0. Include the scoring command or fixed rubric, target, generation
+budget, and stop conditions. After scoring each generation, the evaluator
+appends one entry with the generation number, score, change summary, and lesson.
+Before creating a new candidate, evolve-feedback reads the full history to
+avoid approaches that already failed.
 
 ## Subagent Role Definitions
 
@@ -91,11 +92,11 @@ original file.
 
 ## Workflow Script Contract
 
-Save the script as `.claude/workflows/evolve-<artifact-slug>.js` in the target
-project so the run can be re-launched, resumed, and tuned. The script must:
+Generate `.claude/workflows/evolve-<artifact-slug>.js` in the target project
+when the host provides Workflow. The script must:
 
 - Take the run id, generation budget, and target score via `args`.
-- Score the untouched original artifact first and record it as the `gen 0`
+- For a fresh run, score the untouched original artifact first and record it as the `gen 0`
   entry in `history.md` before calling evolve-meta (for gen 0, append to
   `history.md` only; no `gen_0/` directory is created).
 - Call `agent(..., {agentType: 'evolve-meta'})` once for generation 1, then
@@ -107,8 +108,10 @@ project so the run can be re-launched, resumed, and tuned. The script must:
   the next generation.
 - Return the full score curve (including gen 0) and the best generation's
   path.
+- When launched to resume an existing run, load the recorded evaluation contract
+  and continue from the validated checkpoint described below.
 
-Illustrative loop shape (adapt names and paths to the actual run):
+Illustrative fresh-run loop (adapt names and paths to the actual run):
 
 ```js
 phase('Baseline')
@@ -126,9 +129,27 @@ for (let gen = 1; gen <= args.maxGen; gen++) {
 return { curve, best: bestOf(curve) }
 ```
 
-If the host does not support the Workflow primitive, run the same loop
-sequentially from the main session with the two subagents and a small
-generation budget; the contract above stays unchanged.
+## Sequential Fallback
+
+When Workflow is unavailable, the main session coordinates both subagents and
+runs the evaluation with the agreed generation budget and stop conditions.
+Record the same run history and per-generation artifacts. In this branch,
+the run directory is the rerun and resume reference.
+
+## Rerun And Resume
+
+- To rerun using either method, start with a fresh run ID and reuse the recorded
+  evaluation contract. Check the original artifact before scoring a fresh
+  baseline.
+- To resume, load `evolve-runs/run_<id>/history.md` and the existing run artifacts.
+  Check the last completed generation against its artifact and score, then
+  continue at the first unfinished step within the recorded budget. Reuse
+  completed scores and generations. If the checkpoint is inconsistent,
+  reconcile it before updating the history.
+- With Workflow, resume through the host's supported resume operation or the
+  saved script with the existing run ID. With the sequential fallback, ask
+  the main session to resume the recorded run directory using its evaluation
+  contract and checkpoint.
 
 ## Guardrails
 
@@ -145,6 +166,7 @@ generation budget; the contract above stays unchanged.
 ## Final Report
 
 Report the score curve including the gen 0 baseline, the best generation and
-its diff summary against the baseline, per-generation improvement highlights,
-and how to re-run or resume the loop: relaunch the saved script with the same
-run id, or use the host's workflow resume mechanism.
+its diff summary against the baseline, and per-generation improvement highlights.
+Include the run directory and the rerun and resume steps for the method used.
+For Workflow, include the saved script path and arguments. For the sequential
+fallback, include the checkpoint the main session should resume from.

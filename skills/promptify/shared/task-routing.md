@@ -30,8 +30,8 @@ Promptify classifies short user input with lightweight keyword and intent cues.
 
 ## Priority
 
-1. Explicit intent to generate a prompt or control a native Goal takes precedence over keyword matches; native Goal controls belong to the host. Explicit Promptify mode cues select the corresponding mode.
-2. High-risk signals override normal execution confirmation and force analysis-first handling.
+1. Route explicit Promptify mode cues and requested deliverables before keyword matches. Native Goal controls belong to the host.
+2. Apply high-risk signals to the selected mode. During execution, they require analysis-first handling and explicit confirmation before edits. In output-only modes, keep the requested output and stopping point. Record applicable risks or confirmation conditions in the output.
 3. User-stated intent wins over secondary words.
 4. Closely related multi-intent tasks use one brief with primary and secondary goals.
 5. Independent multi-intent tasks ask one focused clarification question or propose splitting the work.
@@ -39,22 +39,24 @@ Promptify classifies short user input with lightweight keyword and intent cues.
 
 ## Examples
 
+Claude Code exposes the installed skill as `/promptify`. Pass mode cues in its arguments, or use a natural-language request. When the skill interprets input text, it still recognizes the legacy intent cues `/promptify:generate`, `/promptify:review`, `/promptify:goal`, and `/promptify:handoff`. Use `/promptify <task>` for direct invocation.
+
 | Input | Route | Mode |
 |---|---|---|
 | `/promptify 修复登录失败提示` | debug / bugfix | guided prompt-first |
-| `/promptify:generate 修复登录失败提示` | debug / bugfix | prompt-only compatibility alias |
-| `/promptify:review 当前改动` | review | review-only |
+| `/promptify prompt-only: 修复登录失败提示` | debug / bugfix | prompt-only |
+| `/promptify review 当前改动` | review | review-only |
 | `promptify：把当前讨论整理成 PRD` | prd | prd-only |
 | `/promptify 重构支付模块并补测试` | high-risk refactor | analysis-first |
 | `/promptify 删除旧支付模块` | high-risk task | analysis-first |
-| `/promptify:goal 完成 PLAN.md 的 MVP` | goal prompt | goal |
+| `/promptify goal: 完成 PLAN.md 的 MVP` | goal prompt | goal |
 | `promptify goal: 迁移旧测试到 node:test` | goal prompt | goal |
 | `promptify goal 为 PLAN.md 起草长期目标提示词` | goal prompt | goal |
 | `帮我把修复偶发失败的测试写成 /goal 提示词，不要执行` | goal prompt | goal |
 | `promptify：修复登录失败提示，直到测试通过` | debug / bugfix | guided prompt-first |
 | `启动 goal，按 PLAN.md 持续执行` | host-native Goal request | host-controlled; not goal |
 | `/goal resume` | host-native Goal control | host-controlled; not goal |
-| `/promptify:handoff` | handoff | handoff-prompt |
+| `/promptify handoff` | handoff | handoff-prompt |
 | `promptify handoff: 换个窗口接着做` | handoff | handoff-prompt |
 | `/promptify 换个会话继续刚才的任务` | handoff | handoff-prompt |
 | `/promptify 给设置页草几个设计` | prototype (UI) | guided prompt-first |

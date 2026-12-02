@@ -1,9 +1,8 @@
 # Promptify Context Discovery
 
-Use context discovery before filling a generated brief. The goal is to turn the
-user's short input into project-aware instructions without over-reading the
-repository or changing files during prompt-only, review-only, or plan-only
-flows.
+After selecting the mode, use only the project discovery it allows. The goal is
+to turn the user's short input into project-aware instructions with the
+smallest useful set of reads.
 
 ## Discovery Order
 
@@ -121,11 +120,14 @@ Direct execution:
   brief.
 - Keep discovery narrow, then proceed with the selected template.
 
-Prompt-only:
-- Do not read files or run commands unless the host platform explicitly allows
-  prompt generation with read-only context.
-- If read-only discovery is unavailable, write context instructions into the
-  generated brief for the future executor.
+Prompt-only and Goal drafting:
+- Load the Skill's own rules and template normally. Use only the request and
+  conversation for project context by default.
+- Read project files or run read-only discovery commands only when the host
+  explicitly allows read-only prompt generation and the user's request permits
+  it. Honor any stronger user limit.
+- When project discovery is unavailable, name the context the future executor
+  should inspect in the generated output.
 
 Analysis-first:
 - Use discovery to identify affected files, modules, blast radius, verification
