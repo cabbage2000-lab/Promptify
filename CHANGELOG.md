@@ -6,11 +6,20 @@ Promptify uses this file as the canonical version record. Versions follow SemVer
 - MINOR: new templates, modes, or notable workflow behavior.
 - MAJOR: breaking layout or behavior changes.
 
-## 0.8.0 (Unreleased)
+## 0.8.0 - 2026-12-02
 
 ### Added
 
 - Added prompt polish mode. It turns plain-language requests or existing prompts into three concise alternatives that preserve the user's intent and limits while adding task-specific methods or checks where useful. It marks the first option as the default recommendation.
+
+### Changed
+
+- Aligned task routing, context discovery, and stopping points across the skill's output modes.
+- Documented how to rerun or resume evolve tasks and how to continue sequentially when Workflow is unavailable.
+
+### Fixed
+
+- Corrected bilingual installation examples and clarified when prototype tasks use the default stack.
 
 ## 0.7.0 - 2026-11-05
 
