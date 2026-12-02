@@ -1,13 +1,13 @@
 ---
 name: promptify
-description: Turn short developer intent into a task brief before execution, or polish a prompt into three concise alternatives with one default recommendation.
+description: Turn short developer intent into a task brief before execution, or polish a plain-language request or existing prompt into three concise alternatives with one default recommendation.
 ---
 
 # Promptify
 
 Use this skill when the user gives a short development intent (bug, feature, prototype, data analysis, iterative optimization (evolve), refactor, test, review, docs, plan, PRD, debug, handoff, brainstorm (turning a vague idea into an agreed design), or goal prompt) and you need to convert it into a structured brief or product requirement document before any code edits. Requests to start, continue, or manage a host-native Goal are not goal prompt generation requests.
 
-Also use this skill for requests to polish a prompt while preserving its meaning.
+Also use this skill when the user asks to turn a plain-language request into a more actionable prompt or to polish an existing prompt while preserving its meaning.
 
 ## Shared Sources
 

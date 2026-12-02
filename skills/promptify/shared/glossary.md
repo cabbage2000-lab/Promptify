@@ -19,7 +19,7 @@ The mode used only after the user confirms they want the generated brief execute
 A mode that outputs only the generated brief and stops. It uses the request and conversation by default. Any project discovery follows the read-only boundary in `shared/context-discovery.md`.
 
 **Polish mode**:
-An output-only mode for rewriting a prompt as three concise natural-language alternatives that preserve its intent. The first option carries the default recommendation. Defined in `shared/polish.md`.
+An output-only mode that turns plain-language intent or an existing prompt into three concise alternatives. Each preserves the user's intent and can add task-specific methods or checks. The first option carries the default recommendation. Defined in `shared/polish.md`.
 
 **Review-only**:
 A mode for code review or audit. It leads with findings and does not edit files unless the user later asks for changes.

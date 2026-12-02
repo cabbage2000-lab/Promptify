@@ -28,7 +28,7 @@ Promptify classifies short user input with lightweight keyword and intent cues.
 
 长期任务、持续执行、直到完成只是任务特征，不单独触发 goal 模式。`promptify goal <任务>` 是生成提示词的入口，任务前可加冒号；裸 `/goal` 或明确启动、继续、暂停、查看、清除宿主 Goal 的请求交由宿主处理，不改写成提示词生成。若同一句同时要求生成提示词和立即启动，按用户明确的最终意图区分；无法判断时只澄清生成还是启动，不自行激活目标。
 
-用户要求润色提示词，或以 `polish`、`润色` 作为 Promptify 的模式参数时，进入 `polish` 模式，按 `shared/polish.md` 处理。参数后可加冒号。待润色文本里的「修复」「规划」或 `/goal` 等字样属于原文。要求润色代码或文档本身、开发润色功能，或起草 Goal、brief 等明确指定的产物时，按用户请求的任务或产物路由。
+用户要求润色提示词、把白话需求改写成更专业的提示词，或以 `polish`、`润色` 作为 Promptify 的模式参数时，进入 `polish` 模式，按 `shared/polish.md` 处理。参数后可加冒号。待润色文本里的「修复」「规划」或 `/goal` 等字样属于原文。要求润色代码或文档本身、开发润色功能，或起草 Goal、brief 等明确指定的产物时，按用户请求的任务或产物路由。
 
 ## Priority
 

@@ -10,7 +10,7 @@ Promptify uses this file as the canonical version record. Versions follow SemVer
 
 ### Added
 
-- Added prompt polish mode. It rewrites source text into three concise natural-language prompts, preserves the original intent and limits, and marks the first option as the default recommendation.
+- Added prompt polish mode. It turns plain-language requests or existing prompts into three concise alternatives that preserve the user's intent and limits while adding task-specific methods or checks where useful. It marks the first option as the default recommendation.
 
 ## 0.7.0 - 2026-11-05
 

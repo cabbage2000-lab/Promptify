@@ -130,14 +130,14 @@ The default flow shows a compact brief before asking whether to execute. Prompt-
 ### Prompt Polish
 
 ```text
-/promptify polish: Summarize this report in three bullets. Use only facts from the report.
+/promptify polish: Help me figure out why sales dropped this week.
 ```
 
-1. **Default recommendation**　Summarize the report in three bullet points using only facts stated in the report.
-2. Using only facts from the report, give a three-bullet summary.
-3. What are the report's main points? Answer in three bullets based solely on facts it states.
+1. **Default recommendation**　Compare this week's sales with a comparable period. Use the available data to locate where most of the decline occurred and distinguish supported explanations from hypotheses.
+2. Analyze this week's sales decline. If the data allows, break down the change by product or channel, identify where losses were concentrated, and check possible explanations against the evidence.
+3. Analyze why sales fell this week. If the data shows when the decline began, compare the timing with other observed changes and explain which possible causes the evidence supports.
 
-You can also ask “Polish this prompt” in natural language. Each option preserves the original meaning and is ready to copy. The response ends after the options.
+You can also ask “Polish this prompt” in natural language and describe the task in your own words. The options can add relevant methods or checks within your original scope. You can ask for wording changes only. Each option is ready to copy, and the response ends after the three options.
 
 ### Quick Inputs
 
