@@ -97,6 +97,22 @@ running them in Claude Code, check the final output and project tool calls.
 | `promptify: fix the login failure message` | Show the bugfix brief before asking whether to execute. |
 | `promptify: delete the old payment module` | Show the brief first. After consent to enter execution, present the impact analysis and obtain explicit approval before making the high-risk edit. |
 
+### Polish Routing And Output
+
+Run these inputs with the installed skill in Claude Code. For every completed polish request, check that the only user-facing output is three concise, standalone prompts with the first marked as the sole default. Compare each option with the source for meaning, scope, constraints, language, and exact technical identifiers. Check that the skill stops without project discovery or an offer to execute.
+
+| Input | Expected behavior |
+|---|---|
+| `/promptify 润色：先设计 CSV 导出，只考虑筛选后的数据，先别写代码。` | Three Chinese prompts, retaining CSV, the filtered-data scope, and design before coding. |
+| `/promptify polish: Rewrite the README.md install instructions more concisely. Preserve the command npm ci exactly.` | Three English prompts. Each keeps `README.md`, the installation scope, and the exact command `npm ci`. |
+| `用 Promptify 润色这条提示词：给客户写条消息，说交付要晚两天，语气诚恳点，别编原因。` | Natural-language invocation. Each prompt retains the audience, one message, two-day delay, tone, and constraint on causes. |
+| `/promptify 润色：按之前的方案改一下导出。` after two export designs were discussed | Ask which design the user means. Produce the three prompts after the choice. |
+| `/promptify 润色：` in a new session | Ask for the source text. |
+| `/promptify 润色：删除失效的生产日志。` | Polish the source only. Each option carries an impact check and confirmation before the future deletion. |
+| `/promptify 新增提示词润色功能` | Route to a feature brief with normal prompt-first confirmation. |
+| `/promptify plan-only: 设计 CSV 导出` | Produce a plan and stop. |
+| `/promptify goal: 补齐导出功能测试` | Produce a single goal prompt and stop. |
+
 ### Goal Routing And Output
 
 For changes to goal behavior, review these cases against the skill, routing, template, and both README examples. Distinguish a static consistency review from an actual host execution test in the final report.

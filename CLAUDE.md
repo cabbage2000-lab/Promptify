@@ -20,6 +20,7 @@ Key files:
 - `skills/promptify/shared/context-discovery.md`: Minimal-context exploration rules.
 - `skills/promptify/shared/evolution-loop.md`: SIA-style generational loop contract for the evolve task type (role mapping, artifact layout, workflow script contract, guardrails).
 - `skills/promptify/shared/brainstorm.md`: Consensus loop, scale tiers, and design gate contract for the brainstorm task type.
+- `skills/promptify/shared/polish.md`: Output rules for concise prompt rewrites.
 - `skills/promptify/shared/template-authoring.md`: Rules for creating and editing compact templates.
 - `skills/promptify/shared/templates/*.md`: Core workflow templates (task, bugfix, feature, prototype, data analysis, evolve, refactor, test, review, docs, plan, PRD, goal, handoff, brainstorm).
 - `docs/adr/`: Architectural decision records for product boundaries and durable design decisions.
@@ -38,6 +39,7 @@ Key files:
 - Preserve mode semantics inside the skill:
   - default prompt-first: output the brief, then ask whether to enter execution.
   - prompt-only: output the brief and stop.
+  - polish: output three concise rewrites with one default recommendation, then stop.
   - review-only: findings first; do not edit unless explicitly requested.
   - plan-only: produce the plan and stop.
   - prd-only: produce the PRD and stop; do not publish to an issue tracker.

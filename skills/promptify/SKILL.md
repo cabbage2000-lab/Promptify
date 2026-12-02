@@ -1,11 +1,13 @@
 ---
 name: promptify
-description: Convert short developer intent into a structured task brief, then guide the user into optional execution.
+description: Turn short developer intent into a task brief before execution, or polish a prompt into three concise alternatives with one default recommendation.
 ---
 
 # Promptify
 
 Use this skill when the user gives a short development intent (bug, feature, prototype, data analysis, iterative optimization (evolve), refactor, test, review, docs, plan, PRD, debug, handoff, brainstorm (turning a vague idea into an agreed design), or goal prompt) and you need to convert it into a structured brief or product requirement document before any code edits. Requests to start, continue, or manage a host-native Goal are not goal prompt generation requests.
+
+Also use this skill for requests to polish a prompt while preserving its meaning.
 
 ## Shared Sources
 
@@ -19,14 +21,15 @@ Read these files relative to this skill directory:
 - `shared/context-discovery.md`
 - `shared/evolution-loop.md`
 - `shared/brainstorm.md`
+- `shared/polish.md`
 - `shared/template-authoring.md`
 - `shared/templates/*.md`
 
 ## Workflow
 
-1. Load the skill rules from `shared/task-routing.md`, `shared/safety.md`, `shared/context-discovery.md`, `shared/brief-standard.md`, `shared/principles.md`, and `shared/glossary.md`.
-2. Use task routing to select the mode and task type before exploring the user's project. Identify high-risk signals and leave native Goal lifecycle requests to the host.
-3. Follow the selected mode's discovery boundary in `shared/brief-standard.md` and `shared/context-discovery.md`. For brainstorm, run the consensus loop and design gate in `shared/brainstorm.md` before selecting a template.
+1. Load `shared/task-routing.md` and `shared/safety.md`. Select the mode and task type before exploring the user's project. Identify high-risk signals and leave native Goal lifecycle requests to the host.
+2. For polish mode, follow `shared/polish.md` and stop before project discovery or template selection.
+3. For the remaining modes, load `shared/context-discovery.md`, `shared/brief-standard.md`, `shared/principles.md`, and `shared/glossary.md`. Follow the selected mode's discovery boundary. For brainstorm, run the consensus loop and design gate in `shared/brainstorm.md` before selecting a template.
 4. Produce the selected mode's output and follow its stopping point in `shared/brief-standard.md`. Use the matching template from `shared/templates/` where applicable. For a compact brief, use the localized core blocks and apply the four principles. Add assumptions and a safety gate when the brief calls for them.
 5. In the default prompt-first flow, show the brief before asking whether to execute. For any execution handoff, wait for the applicable confirmation and apply `shared/safety.md`. High-risk execution enters analysis-first and requires explicit confirmation before edits.
 

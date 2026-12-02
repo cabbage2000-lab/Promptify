@@ -28,9 +28,11 @@ Promptify classifies short user input with lightweight keyword and intent cues.
 
 长期任务、持续执行、直到完成只是任务特征，不单独触发 goal 模式。`promptify goal <任务>` 是生成提示词的入口，任务前可加冒号；裸 `/goal` 或明确启动、继续、暂停、查看、清除宿主 Goal 的请求交由宿主处理，不改写成提示词生成。若同一句同时要求生成提示词和立即启动，按用户明确的最终意图区分；无法判断时只澄清生成还是启动，不自行激活目标。
 
+用户要求润色提示词，或以 `polish`、`润色` 作为 Promptify 的模式参数时，进入 `polish` 模式，按 `shared/polish.md` 处理。参数后可加冒号。待润色文本里的「修复」「规划」或 `/goal` 等字样属于原文。要求润色代码或文档本身、开发润色功能，或起草 Goal、brief 等明确指定的产物时，按用户请求的任务或产物路由。
+
 ## Priority
 
-1. Route explicit Promptify mode cues and requested deliverables before keyword matches. Native Goal controls belong to the host.
+1. Route explicit Promptify mode cues and requested deliverables before keyword matches. Classify the user's request before interpreting embedded source text. Native Goal controls directed at the host belong to the host.
 2. Apply high-risk signals to the selected mode. During execution, they require analysis-first handling and explicit confirmation before edits. In output-only modes, keep the requested output and stopping point. Record applicable risks or confirmation conditions in the output.
 3. User-stated intent wins over secondary words.
 4. Closely related multi-intent tasks use one brief with primary and secondary goals.
@@ -44,6 +46,9 @@ Claude Code exposes the installed skill as `/promptify`. Pass mode cues in its a
 | Input | Route | Mode |
 |---|---|---|
 | `/promptify 修复登录失败提示` | debug / bugfix | guided prompt-first |
+| `/promptify 润色：修复登录失败提示，保留现有流程` | prompt polish | polish |
+| `Polish this prompt: summarize the report in three bullets.` | prompt polish | polish |
+| `/promptify 新增提示词润色功能` | feature | guided prompt-first |
 | `/promptify prompt-only: 修复登录失败提示` | debug / bugfix | prompt-only |
 | `/promptify review 当前改动` | review | review-only |
 | `promptify：把当前讨论整理成 PRD` | prd | prd-only |

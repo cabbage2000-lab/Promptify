@@ -6,6 +6,12 @@ Promptify uses this file as the canonical version record. Versions follow SemVer
 - MINOR: new templates, modes, or notable workflow behavior.
 - MAJOR: breaking layout or behavior changes.
 
+## 0.8.0 (Unreleased)
+
+### Added
+
+- Added prompt polish mode. It rewrites source text into three concise natural-language prompts, preserves the original intent and limits, and marks the first option as the default recommendation.
+
 ## 0.7.0 - 2026-11-05
 
 ### Changed

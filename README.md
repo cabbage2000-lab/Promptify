@@ -14,6 +14,7 @@ Promptify is not an auto-executor or installer. Its core value is giving the use
 
 - A Claude Code skill package: `skills/promptify/SKILL.md`.
 - A set of shared Markdown rules and templates: `skills/promptify/shared/`.
+- A polish mode for turning existing prompts into three concise natural-language alternatives with one default recommendation.
 - Coverage for common development tasks: bugfix, feature, prototyping, data analysis, evolve (iterative optimization), refactor, test, review, docs, planning, PRD, handoff (session continuation), brainstorm (turning a vague idea into an agreed design), and long-running goal prompts.
 
 ## When To Use Promptify
@@ -32,7 +33,7 @@ Promptify relates to Claude Code as a front-door navigator relates to an executi
 - Uses the selected mode to determine what project context to inspect and which output to produce.
 - Matches the brief language to the user's input: Chinese input produces Chinese, English input produces English; technical identifiers, commands, and paths stay unchanged.
 - Requires analysis-first and explicit confirmation before high-risk edits. Output-only modes record applicable risks in their deliverable.
-- Defaults to prompt-first: output the brief first, then ask whether to execute. Users can explicitly request `prompt-only`, `review-only`, `plan-only`, `prd-only`, `brainstorm`, or `goal` mode.
+- Defaults to prompt-first: output the brief first, then ask whether to execute. Users can explicitly request `polish`, `prompt-only`, `review-only`, `plan-only`, `prd-only`, `brainstorm`, or `goal` mode.
 
 ## Repository Layout
 
@@ -59,6 +60,7 @@ promptify/
         context-discovery.md
         evolution-loop.md
         glossary.md
+        polish.md
         principles.md
         safety.md
         template-authoring.md
@@ -124,6 +126,18 @@ promptify: brainstorm how to do review assignment; the idea is still fuzzy
 The default flow shows a compact brief before asking whether to execute. Prompt-only, review-only, plan-only, PRD, goal, and handoff requests end with their requested output. Brainstorm mode clarifies the idea through conversation and offers follow-up outputs once the design is agreed.
 
 ## Examples
+
+### Prompt Polish
+
+```text
+/promptify polish: Summarize this report in three bullets. Use only facts from the report.
+```
+
+1. **Default recommendation**　Summarize the report in three bullet points using only facts stated in the report.
+2. Using only facts from the report, give a three-bullet summary.
+3. What are the report's main points? Answer in three bullets based solely on facts it states.
+
+You can also ask “Polish this prompt” in natural language. Each option preserves the original meaning and is ready to copy. The response ends after the options.
 
 ### Quick Inputs
 

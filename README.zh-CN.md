@@ -12,6 +12,7 @@ Promptify 不是自动执行器，也不是安装器。它的核心价值是让�
 
 - 一个 Claude Code skill 包：`skills/promptify/SKILL.md`。
 - 一组 Markdown 共享规则与模板：`skills/promptify/shared/`。
+- 提示词润色模式，把原文改写成三个精简的自然语言版本，并标出一个默认推荐。
 - 覆盖 bugfix、feature、prototyping、data analysis、evolve（进化优化）、refactor、test、review、docs、planning、PRD、handoff（会话交接）、brainstorm（头脑风暴）、goal prompt（长期目标提示词）等常见开发任务。
 
 ## 什么时候使用 Promptify
@@ -30,7 +31,7 @@ Promptify 和 Claude Code 的关系更像前置导航与执行引擎：Promptify
 - 根据选定模式决定读取哪些项目上下文，以及交付什么产物。
 - brief 生成语言跟随用户输入：中文输入生成中文，英文输入生成英文；技术标识、命令、路径保留原文。
 - 高风险改动进入执行前先走 analysis-first 并取得明确确认。仅输出的模式在交付物中记录适用风险。
-- 默认 prompt-first：先输出 brief，再询问是否执行。用户可以在请求里显式声明 `prompt-only`、`review-only`、`plan-only`、`prd-only`、`brainstorm` 或 `goal` 模式。
+- 默认 prompt-first：先输出 brief，再询问是否执行。用户可以在请求里显式声明 `polish`（润色）、`prompt-only`、`review-only`、`plan-only`、`prd-only`、`brainstorm` 或 `goal` 模式。
 
 ## 目录结构
 
@@ -57,6 +58,7 @@ promptify/
         context-discovery.md
         evolution-loop.md
         glossary.md
+        polish.md
         principles.md
         safety.md
         template-authoring.md
@@ -122,6 +124,18 @@ promptify：帮我想想怎么做团队知识库，还没想清楚
 默认流程先展示紧凑 brief，再询问是否执行。Prompt-only、review-only、plan-only、PRD、goal 和 handoff 请求在交付所选产物后结束。头脑风暴先通过对话澄清想法，设计获认可后再提供后续选项。
 
 ## 示例
+
+### 提示词润色
+
+```text
+/promptify 润色：把 README.md 的安装说明写短点，命令一个字都别改。
+```
+
+1. **默认推荐**　精简 `README.md` 的安装说明，逐字保留所有命令。
+2. `README.md` 里的安装命令保持原样，把周围的说明文字写短一些。
+3. `README.md` 的安装说明能再简洁些吗？请原样保留每条命令。
+
+也可以直接说「用 Promptify 润色这条提示词」。每条都保留原意，可直接复制。输出三条后结束。
 
 ### 快速输入示例
 
