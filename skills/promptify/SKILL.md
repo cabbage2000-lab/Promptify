@@ -1,6 +1,6 @@
 ---
 name: promptify
-description: Turn short developer intent into a task brief before execution, or polish a plain-language request or existing prompt into three concise alternatives with one default recommendation.
+description: Turn short developer intent into a task brief before execution, or polish a plain-language request or existing prompt into three concise alternatives with a default recommendation and an option to run the version the user chooses.
 ---
 
 # Promptify
@@ -28,7 +28,7 @@ Read these files relative to this skill directory:
 ## Workflow
 
 1. Load `shared/task-routing.md` and `shared/safety.md`. Select the mode and task type before exploring the user's project. Identify high-risk signals and leave native Goal lifecycle requests to the host.
-2. For polish mode, follow `shared/polish.md` and stop before project discovery or template selection.
+2. Handle polish requests and replies to pending polish choices through `shared/polish.md`. That flow waits for an explicit choice to execute before any project discovery or task action.
 3. For the remaining modes, load `shared/context-discovery.md`, `shared/brief-standard.md`, `shared/principles.md`, and `shared/glossary.md`. Follow the selected mode's discovery boundary. For brainstorm, run the consensus loop and design gate in `shared/brainstorm.md` before selecting a template.
 4. Produce the selected mode's output and follow its stopping point in `shared/brief-standard.md`. Use the matching template from `shared/templates/` where applicable. For a compact brief, use the localized core blocks and apply the four principles. Add assumptions and a safety gate when the brief calls for them.
 5. In the default prompt-first flow, show the brief before asking whether to execute. For any execution handoff, wait for the applicable confirmation and apply `shared/safety.md`. High-risk execution enters analysis-first and requires explicit confirmation before edits.

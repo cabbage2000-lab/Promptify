@@ -70,7 +70,7 @@ Guided prompt-first mode:
 - If high-risk signals are present, enter analysis-first mode even after confirmation and require explicit confirmation before high-risk or destructive edits.
 
 Execution-after-confirmation mode:
-- Use only after the user confirms they want to execute a generated brief.
+- Use after the user confirms execution of a generated brief or chooses a polished prompt to execute under `shared/polish.md`.
 - Inspect the workspace before editing.
 - Preserve unrelated user changes.
 - Plan briefly before edits.
@@ -84,7 +84,7 @@ Prompt-only mode:
 - Include verification and safety expectations for the future executor.
 
 Polish mode:
-- Follow `shared/polish.md` for three concise natural-language prompts with one default recommendation. This output-only mode uses the source text and conversation and stops before project discovery or brief generation.
+- Follow `shared/polish.md` for three concise prompts with one default recommendation. The same rules cover the selection and execution handoff. Use the source text and conversation until the user chooses to execute a version.
 
 Analysis-first mode:
 - Inspect relevant context and identify impact.

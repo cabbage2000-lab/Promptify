@@ -39,7 +39,7 @@ Key files:
 - Preserve mode semantics inside the skill:
   - default prompt-first: output the brief, then ask whether to enter execution.
   - prompt-only: output the brief and stop.
-  - polish: output three concise rewrites with one default recommendation, then stop.
+  - polish: output three concise rewrites with one default recommendation and wait for the user to choose a version to execute. For an explicit output-only request, stop after the list.
   - review-only: findings first; do not edit unless explicitly requested.
   - plan-only: produce the plan and stop.
   - prd-only: produce the PRD and stop; do not publish to an issue tracker.

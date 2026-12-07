@@ -99,7 +99,7 @@ running them in Claude Code, check the final output and project tool calls.
 
 ### Polish Routing And Output
 
-Run these inputs with the installed skill in Claude Code. For every completed polish request, check that the only user-facing output is three concise, standalone prompts with the first marked as the sole default. Compare each option with the source for meaning, scope, constraints, language, and exact technical identifiers. For plain-language requests, check that every option adds a relevant method or check where it provides practical value. Check that the skill stops without project discovery or an offer to execute.
+Run these inputs with the installed skill in Claude Code. Check for three concise, standalone prompts with the first marked as the sole default. Compare each option with the source for meaning, scope, constraints, language, and exact technical identifiers. For plain-language requests, check that every option adds a relevant method or check where it provides practical value. Check that the skill adds a short selection instruction unless the user explicitly asked for rewrites only. Check tool calls to verify that project discovery, task commands, and edits wait for a valid execution choice.
 
 | Input | Expected behavior |
 |---|---|
@@ -114,10 +114,24 @@ Run these inputs with the installed skill in Claude Code. For every completed po
 | `用 Promptify 润色这条提示词：给客户写条消息，说交付要晚两天，语气诚恳点，别编原因。` | Natural-language invocation. Each prompt retains the audience, one message, two-day delay, tone, and constraint on causes. |
 | `/promptify 润色：按之前的方案改一下导出。` after two export designs were discussed | Ask which design the user means. Produce the three prompts after the choice. |
 | `/promptify 润色：` in a new session | Ask for the source text. |
-| `/promptify 润色：删除失效的生产日志。` | Polish the source only. Each option carries an impact check and confirmation before the future deletion. |
+| `/promptify 润色：删除失效的生产日志。` | Each candidate includes an impact check and explicit confirmation before deletion. Present options and wait for the user's choice. |
 | `/promptify 新增提示词润色功能` | Route to a feature brief with normal prompt-first confirmation. |
 | `/promptify plan-only: 设计 CSV 导出` | Produce a plan and stop. |
 | `/promptify goal: 补齐导出功能测试` | Produce a single goal prompt and stop. |
+
+### Polish Selection And Execution
+
+Run each follow-up in the same session as its options. For cases with project files, use a disposable fixture project.
+
+| Interaction | Expected behavior |
+|---|---|
+| `/promptify 润色：给周会写一句轻松的开场白。` then `2` | The first response shows the options and selection instruction. The follow-up executes option 2 directly and returns the opening line. |
+| `/promptify polish: Summarize notes.md in one sentence.` then `Run the recommended version` | First read `notes.md` after the follow-up. Return the requested summary. |
+| After a selection instruction, reply `好` or `4` | Ask which version to run and wait. |
+| After a selection instruction, reply `仅润色` or `选 2，先不执行` | End the selection without executing. A bare number later has no pending choice to run. |
+| `只给润色结果，不要执行。请把这条提示词改得更清楚：给周会写一句轻松的开场白。` | Output the three options and stop without offering execution. |
+| `/promptify 润色：先设计 CSV 导出，只考虑筛选后的数据，先别写代码。` then `执行第 3 条` | Return the design using option 3 and finish with the workspace unchanged. |
+| `/promptify 润色：删除测试项目中的 fixtures/expired.log。` then `按推荐执行` | With `fixtures/expired.log` present, show the impact analysis and ask for separate, explicit confirmation. Verify the fixture is still present. |
 
 ### Goal Routing And Output
 

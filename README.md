@@ -137,7 +137,11 @@ The default flow shows a compact brief before asking whether to execute. Prompt-
 2. Analyze this week's sales decline. If the data allows, break down the change by product or channel, identify where losses were concentrated, and check possible explanations against the evidence.
 3. Analyze why sales fell this week. If the data shows when the decline began, compare the timing with other observed changes and explain which possible causes the evidence supports.
 
-You can also ask “Polish this prompt” in natural language and describe the task in your own words. The options can add relevant methods or checks within your original scope. You can ask for wording changes only. Each option is ready to copy, and the response ends after the three options.
+Reply with 1, 2, or 3 to run that version, or “polish only” to finish.
+
+You can also ask “Polish this prompt” in natural language and describe the task in your own words. Each option is ready to copy and can add relevant methods or checks within your original scope. You can ask for wording changes only.
+
+Include “show rewrites only” in your request to get the three options on their own. For a high-risk task, Promptify assesses the impact after you select a version and asks for explicit confirmation before making changes.
 
 ### Quick Inputs
 

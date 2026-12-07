@@ -6,6 +6,12 @@ Promptify uses this file as the canonical version record. Versions follow SemVer
 - MINOR: new templates, modes, or notable workflow behavior.
 - MAJOR: breaking layout or behavior changes.
 
+## Unreleased
+
+### Added
+
+- Prompt polish now invites users to choose and run one of the three versions in the same conversation. Users can ask for rewrites only.
+
 ## 0.8.0 - 2026-12-02
 
 ### Added

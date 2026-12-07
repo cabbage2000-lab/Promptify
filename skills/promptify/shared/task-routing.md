@@ -39,6 +39,8 @@ Promptify classifies short user input with lightweight keyword and intent cues.
 5. Independent multi-intent tasks ask one focused clarification question or propose splitting the work.
 6. Uncertain tasks use `templates/task.md` and state assumptions.
 
+Handle a reply to pending polish options through `shared/polish.md` before routing it as a new task. New requests follow the normal routing priority.
+
 ## Examples
 
 Claude Code exposes the installed skill as `/promptify`. Pass mode cues in its arguments, or use a natural-language request. When the skill interprets input text, it still recognizes the legacy intent cues `/promptify:generate`, `/promptify:review`, `/promptify:goal`, and `/promptify:handoff`. Use `/promptify <task>` for direct invocation.
