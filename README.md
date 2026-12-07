@@ -14,6 +14,7 @@ Promptify is not an auto-executor or installer. Its core value is giving the use
 
 - A Claude Code skill package: `skills/promptify/SKILL.md`.
 - A set of shared Markdown rules and templates: `skills/promptify/shared/`.
+- A polish mode for turning existing prompts into three concise natural-language alternatives with one default recommendation.
 - Coverage for common development tasks: bugfix, feature, prototyping, data analysis, evolve (iterative optimization), refactor, test, review, docs, planning, PRD, handoff (session continuation), brainstorm (turning a vague idea into an agreed design), and long-running goal prompts.
 
 ## When To Use Promptify
@@ -29,10 +30,10 @@ Promptify relates to Claude Code as a front-door navigator relates to an executi
 ## Behavior
 
 - Classifies short intent and routes it to the right template via `skills/promptify/shared/task-routing.md`.
-- Discovers the smallest useful project context via `skills/promptify/shared/context-discovery.md`, then generates a compact brief.
+- Uses the selected mode to determine what project context to inspect and which output to produce.
 - Matches the brief language to the user's input: Chinese input produces Chinese, English input produces English; technical identifiers, commands, and paths stay unchanged.
-- Routes high-risk input such as deletion, migration, payment, permission, auth, security, production, mass update, rewrite, and purge into analysis-first mode; destructive edits require explicit confirmation.
-- Defaults to prompt-first: output the brief first, then ask whether to execute. Users can explicitly request `prompt-only`, `review-only`, `plan-only`, `prd-only`, `brainstorm`, or `goal` mode.
+- Requires analysis-first and explicit confirmation before high-risk edits. Output-only modes record applicable risks in their deliverable.
+- Defaults to prompt-first: output the brief first, then ask whether to execute. Users can explicitly request `polish`, `prompt-only`, `review-only`, `plan-only`, `prd-only`, `brainstorm`, or `goal` mode.
 
 ## Repository Layout
 
@@ -59,6 +60,8 @@ promptify/
         context-discovery.md
         evolution-loop.md
         glossary.md
+        polish.md
+        principles.md
         safety.md
         template-authoring.md
         task-routing.md
@@ -85,33 +88,56 @@ promptify/
 
 ## Installation
 
-Promptify is distributed as a repository. It has no npm package, installer, or automatic host registration. Put the repository where Claude Code can load the skill.
-
-Recommended: clone the repository to a stable location, then let Claude Code load its `skills/` directory. For example:
+Clone Promptify to a stable location such as `~/promptify`.
 
 ```bash
-git clone <repo-url> ~/promptify
+git clone https://github.com/cabbage2000-lab/Promptify.git ~/promptify
+```
+
+For personal use across projects, link the whole skill directory under `~/.claude/skills/`.
+
+```bash
+mkdir -p ~/.claude/skills
 ln -s ~/promptify/skills/promptify ~/.claude/skills/promptify
 ```
 
-You can also place the whole repository inside a project as a project-level skill. In either case, keep `shared/` inside `skills/promptify/`.
+For use in a single project, create the link from that project's root.
+
+```bash
+mkdir -p .claude/skills
+ln -s ~/promptify/skills/promptify .claude/skills/promptify
+```
+
+Choose one installation scope. Linking the entire skill directory keeps `SKILL.md` and `shared/` together.
 
 ## Usage
 
-Describe your development intent in Claude Code and ask it to use the `promptify` skill. For example:
+Start Claude Code in your working project and invoke the skill with `/promptify <task>`. You can also ask for Promptify by name in a natural-language request.
 
 ```text
-Use promptify: fix the login failure message
+/promptify Fix the login failure message
 promptify: review the current changes
 promptify: turn the current discussion into a PRD
 promptify: implementation plan for team template overrides
 promptify: brainstorm how to do review assignment; the idea is still fuzzy
-promptify: turn docs/superpowers/plans/2026-05-13-promptify-mvp.md into a goal prompt
+/promptify goal: Draft a goal prompt to document Promptify installation and verify both installation paths
 ```
 
-The skill generates a compact brief first, then asks whether to execute. PRD mode generates the PRD and stops. Goal mode generates only the goal prompt and stops without offering execution. Brainstorm mode clarifies the idea through conversation first, then offers follow-up outputs once the design is agreed.
+The default flow shows a compact brief before asking whether to execute. Prompt-only, review-only, plan-only, PRD, goal, and handoff requests end with their requested output. Brainstorm mode clarifies the idea through conversation and offers follow-up outputs once the design is agreed.
 
 ## Examples
+
+### Prompt Polish
+
+```text
+/promptify polish: Help me figure out why sales dropped this week.
+```
+
+1. **Default recommendation**　Compare this week's sales with a comparable period. Use the available data to locate where most of the decline occurred and distinguish supported explanations from hypotheses.
+2. Analyze this week's sales decline. If the data allows, break down the change by product or channel, identify where losses were concentrated, and check possible explanations against the evidence.
+3. Analyze why sales fell this week. If the data shows when the decline began, compare the timing with other observed changes and explain which possible causes the evidence supports.
+
+You can also ask “Polish this prompt” in natural language and describe the task in your own words. The options can add relevant methods or checks within your original scope. You can ask for wording changes only. Each option is ready to copy, and the response ends after the three options.
 
 ### Quick Inputs
 
@@ -199,7 +225,7 @@ Mode:
 Generate the brief first and ask whether to enter execution.
 
 Context:
-Detect and reuse the project's existing stack first — the UI framework and its router API, the component library, the styling system, and the routing convention — then locate the settings page and the data available to it. If the project has no established stack, default to the preferred one: Next.js/React + TypeScript + Tailwind CSS + shadcn/ui; React Hooks first (Zustand only for complex state, React Query for server state); MSW + Faker.js with fixed seed data for mocks; Recharts for charts (ECharts only for complex visualization).
+Detect and reuse the project's existing stack first, including its router, component library, and styling system. Locate the settings page and the data it can use. For a new project, use the stack the user chooses. If it has no established stack and the user leaves the choice open, use Next.js/React + TypeScript + Tailwind CSS + shadcn/ui. Prefer React Hooks, with Zustand for complex state and React Query for server state. Use MSW + Faker.js with fixed seed data for mocks, and Recharts for charts or ECharts for complex visualization.
 
 Requirements:
 Build 3 structurally different variants (different layout, hierarchy, and primary affordance — not just colors), named VariantA/VariantB/VariantC and switchable on one route via ?variant= with a floating switcher (arrow keys, URL-updating, hidden in production). Keep it throwaway: no persistence, no real mutations, no tests. Report the access URL and ?variant= keys, the winning variant, and the delete-or-absorb recommendation.
@@ -250,13 +276,13 @@ Assumptions:
 Evaluation contract: run the project's scoring script on each candidate and read accuracy from its JSON output; the untouched prompt is scored first as the gen 0 baseline. Stop on target reached, budget exhausted, or 2 consecutive generations without improvement. Adjust the budget here if needed.
 
 Mode:
-Generate the brief first and ask whether to enter execution. Executing creates .claude/agents/evolve-meta.md, .claude/agents/evolve-feedback.md, and a .claude/workflows/ loop script in this project, then runs a multi-generation, multi-agent loop — confirm the cost before launching.
+Show the brief first and ask the user to confirm the multi-generation cost. Both execution paths create .claude/agents/evolve-meta.md and .claude/agents/evolve-feedback.md. If Workflow is available, create a loop script under .claude/workflows/. Otherwise run the same loop sequentially from the main session.
 
 Context:
 The artifact to evolve and its current content, the existing scoring command and labeled data, runtime requirements, and the orchestration contract in shared/evolution-loop.md.
 
 Requirements:
-Follow shared/evolution-loop.md: evolve-meta writes generation 1; each generation is scored by the fixed evaluation command into score.json and appended to history.md; evolve-feedback then writes improvement.md and the next generation without repeating recorded failures. Evolve copies under evolve-runs/run_<id>/ only — never edit the original prompt file during the run. Report the score curve including the gen 0 baseline, the best generation and its diff against the baseline, per-generation improvement highlights, and rerun/resume instructions; write the best generation back to prompts/classifier.md only after explicit confirmation.
+Follow shared/evolution-loop.md. Record the evaluation contract and gen 0 baseline in history.md. Evolve-meta writes generation 1. Score each candidate into score.json and append the result to history.md. Evolve-feedback uses that history to write improvement.md and the next candidate. Work on copies under evolve-runs/run_<id>/. Report the score curve, best generation and its diff, per-generation improvements, and the run directory. Give the Workflow script and arguments when used, or the recorded checkpoint to resume from the main session. Obtain explicit confirmation before writing the best candidate back to prompts/classifier.md.
 ```
 
 ### Refactor
@@ -493,7 +519,7 @@ No implementation happens before the design gate passes. Hidden complexity (such
 
 ## Safety Rules
 
-See `skills/promptify/shared/safety.md`. High-risk tasks such as deletion, migration, payment, permission, auth, security, production, mass update, rewrite, and purge enter analysis-first mode, and destructive edits require explicit confirmation.
+See `skills/promptify/shared/safety.md`. Before executing high-risk work such as deletion, migration, or changes to permissions or production settings, analyze the impact and obtain explicit confirmation.
 
 ## Project Boundaries
 
@@ -507,17 +533,8 @@ Versions and changes are maintained in `CHANGELOG.md`. Version numbers follow Se
 
 ## Manual QA
 
-After changing shared templates or `SKILL.md`, run at least:
-
-```bash
-rg -n "目标：|模式：|上下文：|要求：" skills/promptify/shared/templates -g '!prd.md'
-rg -n "问题陈述：|解决方案：|用户故事：|实现决策：|测试决策：|非目标：|补充说明：" skills/promptify/shared/templates/prd.md
-rg -n "analysis-first|prompt-only|review-only|plan-only|prd-only|shared/templates" skills
-rg -n "T[B]D|T[O]DO|implement late[r]|fill in detail[s]" skills/promptify/shared skills README.md README.zh-CN.md AGENTS.md CLAUDE.md
-git diff --check HEAD
-```
-
-The first command should find compact core blocks in every compact brief template. The second should find the PRD core sections. The third should find mode names and shared template references. The unfinished-marker scan should produce no output.
+After changing the skill, templates, or docs, use the relevant checks and
+manual cases in the [Promptify test plan](skills/promptify/shared/test-plan.md).
 
 ## Limitations
 

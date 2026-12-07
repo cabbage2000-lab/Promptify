@@ -83,8 +83,8 @@ After the design is approved, offer the natural next step inside Promptify
 instead of silently continuing: a PRD (`prd-only` mode), a staged plan
 (`plan-only` mode), a compact brief for the normal prompt-first flow, or
 direct execution of a bounded design. The agreed design is the input; do
-not restart the conversation. High-risk signals in the agreed design still
-route through analysis-first handling per `shared/safety.md`.
+not restart the conversation. Execution of a high-risk design requires the
+analysis-first handling in `shared/safety.md`.
 
 ## Exclusions
 

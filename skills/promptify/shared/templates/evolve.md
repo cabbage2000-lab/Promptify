@@ -9,10 +9,10 @@
 进化优化依赖显式评估契约。用户未给出评分方式时，在此提出候选方案并标注待确认：优先设计可执行评分命令（读取候选产物，输出含 score 字段的 JSON，分数越高越好）；确无客观指标时退化为固定 rubric 的 LLM 评分（每代同一评审、rubric 写入 brief、结论标注主观性局限）。默认停止条件：达到目标值、代数达上限、或连续 2 代无提升；与用户预算不符时在此修改。
 
 模式：
-先生成高质量 brief 并询问是否进入执行阶段。进化循环是多代多 agent 的高成本操作：确认执行前须告知将在目标项目创建 .claude/agents/evolve-meta.md、.claude/agents/evolve-feedback.md 与 .claude/workflows/ 循环脚本，经用户同意后才启动；评估命令含高风险信号时先分析并确认。
+先生成 brief，说明多代多 agent 的运行成本及目标项目中会生成的文件，等用户同意再启动。两种方式都用 .claude/agents/evolve-meta.md 和 .claude/agents/evolve-feedback.md。支持 Workflow 时创建 .claude/workflows/ 循环脚本，否则由主会话顺序运行。执行高风险评估命令前先分析并确认。
 
 上下文：
 按 `shared/context-discovery.md` 做最小必要发现：被进化产物的当前内容与位置、现有评估手段或测试命令、运行环境与依赖；执行开始时先对原始产物跑一次评估，记为 gen 0 基线分数。编排契约、角色定义骨架与代际产物布局按 `shared/evolution-loop.md`。
 
 要求：
-按 `shared/evolution-loop.md` 搭建代际循环：evolve-meta 生成首代；每代执行评估契约、把分数、变更摘要与经验教训追加进 history.md；evolve-feedback 基于上一代产物、score.json 与全部历史写 improvement.md 和下一代，不重复历史中已失败的尝试。进化只发生在 `evolve-runs/run_<id>/gen_<n>/` 下的副本上，不直接修改原始文件；范围只限被进化对象，不顺手扩展到无关文件。最终汇报：含 gen 0 基线的分数曲线、最优代及其相对基线的差异摘要、各代 improvement.md 要点、复跑与续跑方式（workflow 脚本路径与参数）；经用户明确确认后才把最优代回写原始文件。
+按 `shared/evolution-loop.md` 搭建代际循环。把评估契约和 gen 0 基线写入 history.md，每代追加分数、变更摘要与经验教训。evolve-meta 生成首代，evolve-feedback 基于上一代产物、score.json 和完整历史写 improvement.md 与下一代，避开已失败的尝试。将候选改动限制在 `evolve-runs/run_<id>/gen_<n>/` 下的副本。汇报含 gen 0 的分数曲线、最优代相对基线的差异、各代改进要点及运行目录。按实际编排方式说明复跑与续跑。使用 Workflow 时给出脚本路径和参数。由主会话顺序运行时，给出它应读取的运行目录和续跑起点。经用户明确确认后才把最优代回写原始文件。
