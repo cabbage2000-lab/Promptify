@@ -21,6 +21,9 @@ A mode that outputs only the generated brief and stops. It uses the request and 
 **Polish mode**:
 A mode that turns plain-language intent or an existing prompt into three concise alternatives. Each preserves the user's intent and can add task-specific methods or checks. The first option carries the default recommendation. The user can choose one version to execute in the current conversation. Defined in `shared/polish.md`.
 
+**Restate mode**:
+A mode for checking the assistant's understanding of the user's goal and problem. Its reflection rule also supplies the understanding check in brainstorm mode. Defined in `shared/restate.md`.
+
 **Review-only**:
 A mode for code review or audit. It leads with findings and does not edit files unless the user later asks for changes.
 

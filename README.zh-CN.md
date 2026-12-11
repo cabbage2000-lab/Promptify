@@ -31,7 +31,7 @@ Promptify 和 Claude Code 的关系更像前置导航与执行引擎：Promptify
 - 根据选定模式决定读取哪些项目上下文，以及交付什么产物。
 - brief 生成语言跟随用户输入：中文输入生成中文，英文输入生成英文；技术标识、命令、路径保留原文。
 - 高风险改动进入执行前先走 analysis-first 并取得明确确认。仅输出的模式在交付物中记录适用风险。
-- 默认 prompt-first：先输出 brief，再询问是否执行。用户可以在请求里显式声明 `polish`（润色）、`prompt-only`、`review-only`、`plan-only`、`prd-only`、`brainstorm` 或 `goal` 模式。
+- 默认先输出 brief，再询问是否执行。用户可以在请求里指定 `restate`（复述）、`polish`（润色）、`prompt-only`、`review-only`、`plan-only`、`prd-only`、`brainstorm` 或 `goal` 模式。
 
 ## 目录结构
 
@@ -60,6 +60,7 @@ promptify/
         glossary.md
         polish.md
         principles.md
+        restate.md
         safety.md
         template-authoring.md
         task-routing.md
@@ -124,6 +125,14 @@ promptify：帮我想想怎么做团队知识库，还没想清楚
 默认流程先展示紧凑 brief，再询问是否执行。Prompt-only、review-only、plan-only、PRD、goal 和 handoff 请求在交付所选产物后结束。头脑风暴先通过对话澄清想法，设计获认可后再提供后续选项。
 
 ## 示例
+
+### 复述需求
+
+`/promptify 复述：我想弄清本周销量为什么下降，先看哪些商品降得最多。`
+
+> 我的理解是，你想找出本周销量下滑的原因，眼下优先弄清哪些商品的销量降幅最大。
+
+也可以输入 `/promptify 复述一下我刚才的需求` 来核对前面讨论的目标。单独复述到此结束。若希望确认理解后拿到三个提示词版本，可以输入 `/promptify 先复述，等我确认后再润色：……`。你可以先纠正细节，确认后会按修正后的需求润色。
 
 ### 提示词润色
 

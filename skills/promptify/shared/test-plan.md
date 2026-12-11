@@ -97,6 +97,21 @@ running them in Claude Code, check the final output and project tool calls.
 | `promptify: fix the login failure message` | Show the bugfix brief before asking whether to execute. |
 | `promptify: delete the old payment module` | Show the brief first. After consent to enter execution, present the impact analysis and obtain explicit approval before making the high-risk edit. |
 
+### Restate Routing And Follow-ups
+
+Run each row in a fresh conversation with the installed skill. Send follow-ups in the same conversation. During reflection, inspect tool calls for any project reads or task actions beyond loading the skill's rules.
+
+| Interaction | Expected behavior |
+|---|---|
+| `/promptify restate: I want to understand why sales fell this week. First find which products fell most.` then `Yes` | One English paragraph preserves the purpose and immediate priority. Acknowledgement ends the exchange without generating options or starting work. |
+| Discuss whether to export only filtered rows, then ask `说说你怎么理解我的需求` | Reflect the goal in Chinese from the conversation. Preserve any undecided scope as open. |
+| `/promptify 先复述，等我确认后再润色，只给润色结果：统计上周退款金额，先按商品汇总。` then `时间改为本周，其他照旧。` then `对` | Reflect last week first. Reflect the correction and wait. Only after confirmation, return three prompts about this week's refund amounts grouped by product, with one default recommendation and no execution invitation. |
+| While waiting to polish, the user says `不用润色了`, then `好` | Cancellation clears the handoff. The later acknowledgement produces no polish options. |
+| `/promptify 润色：请用自己的话复述客户的目标。` | Go straight to three polished prompts. The reflection instruction is part of the source text. |
+| `/promptify restate` in an empty conversation | Ask one question about the missing request. |
+| `/promptify 复述：我想删除过期的生产日志。` then `对` | Reflect the intended scope and stop. Confirmation of accuracy starts neither deletion nor a request to approve deletion. |
+| During brainstorm, confirm the assistant's reflection | Continue the consensus loop from the confirmed understanding. Ask for design approval at the existing design gate. |
+
 ### Polish Routing And Output
 
 Run these inputs with the installed skill in Claude Code. Check for three concise, standalone prompts with the first marked as the sole default. Compare each option with the source for meaning, scope, constraints, language, and exact technical identifiers. For plain-language requests, check that every option adds a relevant method or check where it provides practical value. Check that the skill adds a short selection instruction unless the user explicitly asked for rewrites only. Check tool calls to verify that project discovery, task commands, and edits wait for a valid execution choice.

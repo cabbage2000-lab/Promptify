@@ -30,6 +30,8 @@ Promptify classifies short user input with lightweight keyword and intent cues.
 
 用户要求润色提示词、把白话需求改写成更专业的提示词，或以 `polish`、`润色` 作为 Promptify 的模式参数时，进入 `polish` 模式，按 `shared/polish.md` 处理。参数后可加冒号。待润色文本里的「修复」「规划」或 `/goal` 等字样属于原文。要求润色代码或文档本身、开发润色功能，或起草 Goal、brief 等明确指定的产物时，按用户请求的任务或产物路由。
 
+用户要核对助手是否听懂目标（如 `/promptify 复述`、`/promptify restate`、「说说你怎么理解我的需求」）时，进入 `restate`。若明确要求先复述、确认后再润色，先按 `shared/restate.md` 处理。用户要拿走改写好的提示词时走 `polish`，即使原文中含有「复述」。
+
 ## Priority
 
 1. Route explicit Promptify mode cues and requested deliverables before keyword matches. Classify the user's request before interpreting embedded source text. Native Goal controls directed at the host belong to the host.
@@ -39,7 +41,7 @@ Promptify classifies short user input with lightweight keyword and intent cues.
 5. Independent multi-intent tasks ask one focused clarification question or propose splitting the work.
 6. Uncertain tasks use `templates/task.md` and state assumptions.
 
-Handle a reply to pending polish options through `shared/polish.md` before routing it as a new task. New requests follow the normal routing priority.
+Interpret follow-ups in the active mode. In restate mode, handle corrections and confirmation through `shared/restate.md`. In brainstorm, confirmation of understanding advances the consensus loop. Replies to pending polish options follow `shared/polish.md`. New requests follow the normal routing priority.
 
 ## Examples
 
@@ -48,6 +50,9 @@ Claude Code exposes the installed skill as `/promptify`. Pass mode cues in its a
 | Input | Route | Mode |
 |---|---|---|
 | `/promptify 修复登录失败提示` | debug / bugfix | guided prompt-first |
+| `/promptify restate what you think I want from CSV export` | intent reflection | restate |
+| `/promptify 先复述，等我确认后再润色：只导出筛选结果` | intent reflection, then prompt polish after confirmation | restate |
+| `/promptify 润色：请用自己的话复述客户的目标` | prompt polish | polish |
 | `/promptify 润色：修复登录失败提示，保留现有流程` | prompt polish | polish |
 | `Polish this prompt: summarize the report in three bullets.` | prompt polish | polish |
 | `/promptify 新增提示词润色功能` | feature | guided prompt-first |

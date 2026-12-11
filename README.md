@@ -33,7 +33,7 @@ Promptify relates to Claude Code as a front-door navigator relates to an executi
 - Uses the selected mode to determine what project context to inspect and which output to produce.
 - Matches the brief language to the user's input: Chinese input produces Chinese, English input produces English; technical identifiers, commands, and paths stay unchanged.
 - Requires analysis-first and explicit confirmation before high-risk edits. Output-only modes record applicable risks in their deliverable.
-- Defaults to prompt-first: output the brief first, then ask whether to execute. Users can explicitly request `polish`, `prompt-only`, `review-only`, `plan-only`, `prd-only`, `brainstorm`, or `goal` mode.
+- The default flow shows the brief first and asks whether to execute. Users can explicitly request `restate`, `polish`, `prompt-only`, `review-only`, `plan-only`, `prd-only`, `brainstorm`, or `goal` mode.
 
 ## Repository Layout
 
@@ -62,6 +62,7 @@ promptify/
         glossary.md
         polish.md
         principles.md
+        restate.md
         safety.md
         template-authoring.md
         task-routing.md
@@ -126,6 +127,14 @@ promptify: brainstorm how to do review assignment; the idea is still fuzzy
 The default flow shows a compact brief before asking whether to execute. Prompt-only, review-only, plan-only, PRD, goal, and handoff requests end with their requested output. Brainstorm mode clarifies the idea through conversation and offers follow-up outputs once the design is agreed.
 
 ## Examples
+
+### Restate a request
+
+`/promptify restate: I want to understand why sales fell this week. First I want to see which products fell the most.`
+
+> You want to understand this week's sales decline. Your immediate question is which products saw the biggest drops.
+
+Use `/promptify restate what you think I want` to check how the assistant understood an earlier request. A standalone reflection ends there. To get three prompt options afterward, ask “Restate my request first, then polish it once I confirm.” You can correct the reflection before confirming.
 
 ### Prompt Polish
 

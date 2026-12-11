@@ -86,6 +86,9 @@ Prompt-only mode:
 Polish mode:
 - Follow `shared/polish.md` for three concise prompts with one default recommendation. The same rules cover the selection and execution handoff. Use the source text and conversation until the user chooses to execute a version.
 
+Restate mode:
+- Follow `shared/restate.md` for a brief reflection on the user's goal and problem. End after the reflection unless the user requested a follow-up. The rules there cover corrections and confirmation before polish.
+
 Analysis-first mode:
 - Inspect relevant context and identify impact.
 - Do not perform high-risk or destructive edits before explicit confirmation.

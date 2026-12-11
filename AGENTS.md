@@ -20,6 +20,7 @@ The repository must not contain a runtime service, web UI, database, telemetry, 
 - `skills/promptify/shared/evolution-loop.md`: SIA-style generational loop contract for the evolve task type.
 - `skills/promptify/shared/brainstorm.md`: Consensus loop, scale tiers, and design gate contract for the brainstorm task type.
 - `skills/promptify/shared/polish.md`: Prompt wording, semantic fidelity, and three-option output rules for polish mode.
+- `skills/promptify/shared/restate.md`: Intent reflection, corrections, and optional handoff to polish.
 - `skills/promptify/shared/template-authoring.md`: Rules for creating and editing compact templates.
 - `skills/promptify/shared/test-plan.md`: Manual QA checklist source.
 - `skills/promptify/shared/templates/*.md`: Templates for task, bugfix, feature, prototype, data analysis, evolve, refactor, test, review, docs, plan, PRD, goal, handoff, brainstorm.

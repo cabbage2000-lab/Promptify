@@ -10,6 +10,7 @@ Promptify uses this file as the canonical version record. Versions follow SemVer
 
 ### Added
 
+- Added opt-in `restate` (复述) mode to reflect the user's goal and problem. Users can correct the reflection and explicitly request polishing after confirmation. Brainstorm reuses the same reflection rule during its understanding check.
 - Prompt polish now invites users to choose and run one of the three versions in the same conversation. Users can ask for rewrites only.
 
 ## 0.8.0 - 2026-12-02
