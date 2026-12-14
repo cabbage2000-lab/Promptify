@@ -31,7 +31,7 @@ Promptify 和 Claude Code 的关系更像前置导航与执行引擎：Promptify
 - 根据选定模式决定读取哪些项目上下文，以及交付什么产物。
 - brief 生成语言跟随用户输入：中文输入生成中文，英文输入生成英文；技术标识、命令、路径保留原文。
 - 高风险改动进入执行前先走 analysis-first 并取得明确确认。仅输出的模式在交付物中记录适用风险。
-- 默认 prompt-first：先输出 brief，再询问是否执行。用户可以在请求里显式声明 `polish`（润色）、`prompt-only`、`review-only`、`plan-only`、`prd-only`、`brainstorm` 或 `goal` 模式。
+- 默认先输出 brief，再询问是否执行。用户可以在请求里指定 `restate`（复述）、`polish`（润色）、`prompt-only`、`review-only`、`plan-only`、`prd-only`、`brainstorm` 或 `goal` 模式。
 
 ## 目录结构
 
@@ -60,6 +60,7 @@ promptify/
         glossary.md
         polish.md
         principles.md
+        restate.md
         safety.md
         template-authoring.md
         task-routing.md
@@ -124,6 +125,20 @@ promptify：帮我想想怎么做团队知识库，还没想清楚
 默认流程先展示紧凑 brief，再询问是否执行。Prompt-only、review-only、plan-only、PRD、goal 和 handoff 请求在交付所选产物后结束。头脑风暴先通过对话澄清想法，设计获认可后再提供后续选项。
 
 ## 示例
+
+### 在 Codex 中复述需求
+
+本地使用时，将 `~/.codex/skills/promptify` 链接到仓库的 `skills/promptify/`，技能和共享规则就会随源码一起更新。
+
+`$promptify 复述：我想弄清本周销量为什么下降，先看哪些商品降得最多。`
+
+> 我的理解是，你想找出本周销量下滑的原因，眼下优先弄清哪些商品的销量降幅最大。
+>
+> 回复「确认并执行」即可开始，也可以直接指出需要调整的地方。
+
+如果你回复「改成上周」，Promptify 会更新复述，再次提供执行选项。回复「确认并执行」后，它会按修正后的需求直接开始，跳过润色和任务简报。只回复「对」表示理解准确，不会开始执行。高风险改动仍需先分析影响，再单独确认。
+
+也可以用 `$promptify 复述一下我刚才的需求` 核对前面讨论的目标。只想核对时，注明「仅复述」即可。若想在确认后拿到三个提示词版本，可以用 `$promptify 先复述，等我确认后再润色：……`。
 
 ### 提示词润色
 
@@ -396,7 +411,7 @@ analysis-first；涉及 deletion、permission、migration，执行任何 destruc
 
 使用 `promptify goal <任务>` 生成长期目标提示词，也可以用冒号分隔任务，如 `promptify goal: <任务>`。goal 模式负责整理长期任务契约，不启动原生 Goal，不保存执行状态、调度续跑或管理预算。
 
-生成后由用户另行提交给执行者。原生 `/goal` 是否可用以及如何管理生命周期，由宿主决定。下面的前缀和英文标签是 Promptify 的格式约定，不是宿主协议，也不表示所有宿主都支持该命令。本仓库仍然只提供 Claude Code skill，不提供 Codex adapter。
+生成后由用户另行提交给执行者。原生 `/goal` 是否可用以及如何管理生命周期，由宿主决定。下面的前缀和英文标签是 Promptify 的格式约定，不是宿主协议，也不表示所有宿主都支持该命令。
 
 输入：
 
@@ -541,6 +556,6 @@ Promptify 的边界记录在 `docs/adr/0001-markdown-first-single-entry.md`。�
 ## 限制
 
 - 没有 npm CLI、安装器、宿主自动注册。
-- 没有 Codex 适配器；本仓库只面向 Claude Code skill。
-- 没有 web UI、hosted service、cloud sync、telemetry、MCP indexer。
-- 执行阶段能力取决于 Claude Code 自身，并默认需要用户在 brief 生成后确认。
+- Codex 直接加载同一份 Markdown 技能，无需单独的适配器。
+- 不提供 Web 界面、运行时服务、托管服务、数据库、云同步、遥测或 MCP 索引器。
+- 实际执行受当前会话权限限制。默认流程在生成 brief 后询问是否执行。复述模式下，回复「确认并执行」即可直接开始。

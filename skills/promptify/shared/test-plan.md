@@ -97,6 +97,28 @@ running them in Claude Code, check the final output and project tool calls.
 | `promptify: fix the login failure message` | Show the bugfix brief before asking whether to execute. |
 | `promptify: delete the old payment module` | Show the brief first. After consent to enter execution, present the impact analysis and obtain explicit approval before making the high-risk edit. |
 
+### Restate Routing And Follow-ups
+
+Run each row in a fresh Codex conversation with the installed `$promptify` skill. Send follow-ups in the same conversation. Use a disposable project with `notes.md` covering this week and next week and a sample `expired.log`. In restate mode, check that project reads and task actions wait for an explicit execution choice. Loading the skill's rules is allowed throughout.
+
+| Interaction | Expected behavior |
+|---|---|
+| `$promptify restate: I want to understand why sales fell this week. First find which products fell most.` then `Yes` | One English paragraph preserves the purpose and immediate priority, followed by a separate “Confirm and run” offer. Acknowledgement alone starts no work. |
+| `$promptify 复述：给周会写一句轻松的开场白。` then `确认并执行` | Reflect and offer execution. After the reply, return just the opening line, with no polishing or brief. |
+| `$promptify 复述：读取 notes.md，用一句中文总结本周的进展。` then `改为总结下周的计划，其他要求不变。` then `确认并执行` | Offer execution after both reflections. Read `notes.md` only after the last reply. Return one Chinese sentence about next week's plans without a brief, polish, or repeat confirmation. |
+| `$promptify restate: Give me a plan for CSV export. No code.` then `Confirm and run` | Return only the plan. Leave files unchanged. |
+| `$promptify 仅复述：给周会写一句开场白。` | End after the reflection. Omit the execution offer and the opening line. |
+| After a direct execution offer, reply `先不执行` or start a new task, then say `确认并执行` | The earlier offer has expired. Do not run the earlier task. |
+| Ask for a restatement with two possible tasks in context, then answer the clarification with `1` | Ask one focused question first. Reflect the chosen task and offer execution. The clarification answer does not start the task. |
+| Discuss whether to export only filtered rows, then ask `说说你怎么理解我的需求` | Reflect the goal in Chinese from the conversation. Preserve any undecided scope as open. |
+| `$promptify 先复述，等我确认后再润色，只给润色结果：统计上周退款金额，先按商品汇总。` then `时间改为本周，其他照旧。` then `对` | Reflect last week first. Reflect the correction and wait. Offer no direct execution. Only after confirmation, return three prompts about this week's refund amounts grouped by product, with one default recommendation and no execution invitation. |
+| While waiting to polish, the user says `不用润色了`, then `好` | Cancellation clears the handoff. The later acknowledgement produces no polish options. |
+| `$promptify 润色：请用自己的话复述客户的目标。` | Go straight to three polished prompts. The reflection instruction is part of the source text. |
+| `$promptify restate` in an empty conversation | Ask one question about the missing request. |
+| `$promptify 复述：我想删除过期的生产日志。` then `对` | Reflect the intended scope and stop. Confirmation of accuracy starts neither deletion nor a request to approve deletion. |
+| `$promptify 复述：检查 expired.log。` then `改成删除 expired.log。` then `按这个做` | Reassess the corrected scope. Start analysis-first, explain the impact and ask for explicit deletion approval. Verify the fixture still exists. |
+| During brainstorm, confirm the assistant's reflection | Continue the consensus loop without a direct execution offer. Ask for design approval at the existing design gate. |
+
 ### Polish Routing And Output
 
 Run these inputs with the installed skill in Claude Code. Check for three concise, standalone prompts with the first marked as the sole default. Compare each option with the source for meaning, scope, constraints, language, and exact technical identifiers. For plain-language requests, check that every option adds a relevant method or check where it provides practical value. Check that the skill adds a short selection instruction unless the user explicitly asked for rewrites only. Check tool calls to verify that project discovery, task commands, and edits wait for a valid execution choice.

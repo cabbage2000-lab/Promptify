@@ -20,8 +20,8 @@ Repeat until the user confirms alignment, before writing any design:
    choice. Target purpose, audience, constraints, and success criteria, not
    implementation trivia. When information is missing, the first question is
    about purpose or use, not about tools.
-2. Reflect understanding. Summarize what the user said, separately from your
-   own assumptions, and invite correction before moving on.
+2. Reflect understanding using “Reflect the user's intent” in `shared/restate.md`.
+   Invite correction here. A single confirmation satisfies this step.
 3. Carry intent into the design. Every later design choice must trace back
    to the agreed intent; flag choices that cannot.
 

@@ -33,7 +33,7 @@ Promptify relates to Claude Code as a front-door navigator relates to an executi
 - Uses the selected mode to determine what project context to inspect and which output to produce.
 - Matches the brief language to the user's input: Chinese input produces Chinese, English input produces English; technical identifiers, commands, and paths stay unchanged.
 - Requires analysis-first and explicit confirmation before high-risk edits. Output-only modes record applicable risks in their deliverable.
-- Defaults to prompt-first: output the brief first, then ask whether to execute. Users can explicitly request `polish`, `prompt-only`, `review-only`, `plan-only`, `prd-only`, `brainstorm`, or `goal` mode.
+- The default flow shows the brief first and asks whether to execute. Users can explicitly request `restate`, `polish`, `prompt-only`, `review-only`, `plan-only`, `prd-only`, `brainstorm`, or `goal` mode.
 
 ## Repository Layout
 
@@ -62,6 +62,7 @@ promptify/
         glossary.md
         polish.md
         principles.md
+        restate.md
         safety.md
         template-authoring.md
         task-routing.md
@@ -126,6 +127,20 @@ promptify: brainstorm how to do review assignment; the idea is still fuzzy
 The default flow shows a compact brief before asking whether to execute. Prompt-only, review-only, plan-only, PRD, goal, and handoff requests end with their requested output. Brainstorm mode clarifies the idea through conversation and offers follow-up outputs once the design is agreed.
 
 ## Examples
+
+### Restate a request in Codex
+
+For local use, link `~/.codex/skills/promptify` to the repository's `skills/promptify/` directory. The skill and its shared rules then stay in sync with the source.
+
+`$promptify restate: I want to understand why sales fell this week. First I want to see which products fell the most.`
+
+> You want to understand this week's sales decline. Your immediate question is which products saw the biggest drops.
+>
+> Reply “Confirm and run” to start, or tell me what to change.
+
+Reply “Make that last week” to get a revised reflection and another chance to run it. “Confirm and run” starts the corrected task directly, skipping polish and the task brief. A simple “yes” only confirms understanding. High-risk changes still require an impact analysis and separate approval.
+
+Use `$promptify restate what you think I want` to check an earlier request. Add “restate only” to skip the offer. To get three prompt options after confirmation, ask “Restate my request first, then polish it once I confirm.”
 
 ### Prompt Polish
 
@@ -398,7 +413,7 @@ First produce an impact analysis, dependency list, verification plan, and rollba
 
 Use `promptify goal <task>` to generate a goal prompt; a colon may separate the task, as in `promptify goal: <task>`. Goal mode prepares a long-running task contract. It does not start a native Goal, persist execution state, schedule continuation, or manage budgets.
 
-Submit the result separately to your executor. Native `/goal` availability and lifecycle behavior depend on the host. The prefix and English section labels below are Promptify's formatting convention, not a host schema or a claim of universal command support. This repository remains a Claude Code skill and does not provide a Codex adapter.
+Submit the result separately to your executor. Native `/goal` availability and lifecycle behavior depend on the host. The prefix and English section labels below are Promptify's formatting convention, not a host schema or a claim of universal command support.
 
 Input:
 
@@ -543,6 +558,6 @@ manual cases in the [Promptify test plan](skills/promptify/shared/test-plan.md).
 ## Limitations
 
 - No npm CLI, installer, or automatic host registration.
-- No Codex adapter; this repository targets Claude Code skills only.
-- No web UI, hosted service, cloud sync, telemetry, or MCP indexer.
-- Execution-stage capability depends on Claude Code itself, and by default requires user confirmation after brief generation.
+- Codex loads the same Markdown skill directly without a separate adapter.
+- No web UI, runtime or hosted service, database, cloud sync, telemetry, or MCP indexer.
+- Execution uses the permissions of the current session. The default flow asks for confirmation after the brief. In restate mode, “Confirm and run” starts the task directly.
