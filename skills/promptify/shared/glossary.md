@@ -13,7 +13,7 @@ The default Promptify workflow: generate the brief first, show it to the user, t
 _Avoid_: auto-execute, one-shot execution.
 
 **Execution-after-confirmation**:
-The mode used after the user confirms a brief or chooses a polished prompt to execute. The assistant may then inspect, edit, verify, and report within the selected task's scope, subject to the safety rules.
+The mode used when the user chooses to execute a brief, a restated request, or a polished prompt. The assistant may then inspect, edit, verify, and report within the selected task's scope, subject to the safety rules.
 
 **Prompt-only**:
 A mode that outputs only the generated brief and stops. It uses the request and conversation by default. Any project discovery follows the read-only boundary in `shared/context-discovery.md`.
@@ -22,7 +22,7 @@ A mode that outputs only the generated brief and stops. It uses the request and 
 A mode that turns plain-language intent or an existing prompt into three concise alternatives. Each preserves the user's intent and can add task-specific methods or checks. The first option carries the default recommendation. The user can choose one version to execute in the current conversation. Defined in `shared/polish.md`.
 
 **Restate mode**:
-A mode for checking the assistant's understanding of the user's goal and problem. Its reflection rule also supplies the understanding check in brainstorm mode. Defined in `shared/restate.md`.
+A mode for checking the assistant's understanding of the user's goal and problem. Users can correct the reflection or explicitly choose to execute the request directly. Brainstorm reuses only the reflection rule. Defined in `shared/restate.md`.
 
 **Review-only**:
 A mode for code review or audit. It leads with findings and does not edit files unless the user later asks for changes.

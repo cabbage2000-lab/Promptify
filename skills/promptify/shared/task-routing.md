@@ -30,7 +30,7 @@ Promptify classifies short user input with lightweight keyword and intent cues.
 
 用户要求润色提示词、把白话需求改写成更专业的提示词，或以 `polish`、`润色` 作为 Promptify 的模式参数时，进入 `polish` 模式，按 `shared/polish.md` 处理。参数后可加冒号。待润色文本里的「修复」「规划」或 `/goal` 等字样属于原文。要求润色代码或文档本身、开发润色功能，或起草 Goal、brief 等明确指定的产物时，按用户请求的任务或产物路由。
 
-用户要核对助手是否听懂目标（如 `/promptify 复述`、`/promptify restate`、「说说你怎么理解我的需求」）时，进入 `restate`。若明确要求先复述、确认后再润色，先按 `shared/restate.md` 处理。用户要拿走改写好的提示词时走 `polish`，即使原文中含有「复述」。
+用户要核对助手是否听懂目标（如 `$promptify 复述`、`$promptify restate`、「说说你怎么理解我的需求」）时，进入 `restate`。若模式参数后没有正文，优先复述当前消息中已有的需求或对话里最近的相关需求。按 `shared/restate.md` 在复述后提供「确认并执行」选项，保留仅复述、确认后再润色的明确要求。用户要拿走改写好的提示词时走 `polish`，即使原文中含有「复述」。
 
 ## Priority
 
@@ -45,13 +45,14 @@ Interpret follow-ups in the active mode. In restate mode, handle corrections and
 
 ## Examples
 
-Claude Code exposes the installed skill as `/promptify`. Pass mode cues in its arguments, or use a natural-language request. When the skill interprets input text, it still recognizes the legacy intent cues `/promptify:generate`, `/promptify:review`, `/promptify:goal`, and `/promptify:handoff`. Use `/promptify <task>` for direct invocation.
+Invoke the installed skill with `$promptify` in Codex. Pass mode cues in its arguments or use a natural-language request. Interpret examples beginning with `/promptify` the same way. Keep recognizing the legacy intent cues `/promptify:generate`, `/promptify:review`, `/promptify:goal`, and `/promptify:handoff`.
 
 | Input | Route | Mode |
 |---|---|---|
 | `/promptify 修复登录失败提示` | debug / bugfix | guided prompt-first |
-| `/promptify restate what you think I want from CSV export` | intent reflection | restate |
-| `/promptify 先复述，等我确认后再润色：只导出筛选结果` | intent reflection, then prompt polish after confirmation | restate |
+| `$promptify restate what you think I want from CSV export` | intent reflection | restate |
+| `$promptify 复述：只导出筛选结果` then `确认并执行` | run the confirmed request directly | restate → execution-after-confirmation |
+| `$promptify 先复述，等我确认后再润色：只导出筛选结果` | intent reflection, then prompt polish after confirmation | restate |
 | `/promptify 润色：请用自己的话复述客户的目标` | prompt polish | polish |
 | `/promptify 润色：修复登录失败提示，保留现有流程` | prompt polish | polish |
 | `Polish this prompt: summarize the report in three bullets.` | prompt polish | polish |

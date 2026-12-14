@@ -128,13 +128,19 @@ The default flow shows a compact brief before asking whether to execute. Prompt-
 
 ## Examples
 
-### Restate a request
+### Restate a request in Codex
 
-`/promptify restate: I want to understand why sales fell this week. First I want to see which products fell the most.`
+For local use, link `~/.codex/skills/promptify` to the repository's `skills/promptify/` directory. The skill and its shared rules then stay in sync with the source.
+
+`$promptify restate: I want to understand why sales fell this week. First I want to see which products fell the most.`
 
 > You want to understand this week's sales decline. Your immediate question is which products saw the biggest drops.
+>
+> Reply “Confirm and run” to start, or tell me what to change.
 
-Use `/promptify restate what you think I want` to check how the assistant understood an earlier request. A standalone reflection ends there. To get three prompt options afterward, ask “Restate my request first, then polish it once I confirm.” You can correct the reflection before confirming.
+Reply “Make that last week” to get a revised reflection and another chance to run it. “Confirm and run” starts the corrected task directly, skipping polish and the task brief. A simple “yes” only confirms understanding. High-risk changes still require an impact analysis and separate approval.
+
+Use `$promptify restate what you think I want` to check an earlier request. Add “restate only” to skip the offer. To get three prompt options after confirmation, ask “Restate my request first, then polish it once I confirm.”
 
 ### Prompt Polish
 
@@ -407,7 +413,7 @@ First produce an impact analysis, dependency list, verification plan, and rollba
 
 Use `promptify goal <task>` to generate a goal prompt; a colon may separate the task, as in `promptify goal: <task>`. Goal mode prepares a long-running task contract. It does not start a native Goal, persist execution state, schedule continuation, or manage budgets.
 
-Submit the result separately to your executor. Native `/goal` availability and lifecycle behavior depend on the host. The prefix and English section labels below are Promptify's formatting convention, not a host schema or a claim of universal command support. This repository remains a Claude Code skill and does not provide a Codex adapter.
+Submit the result separately to your executor. Native `/goal` availability and lifecycle behavior depend on the host. The prefix and English section labels below are Promptify's formatting convention, not a host schema or a claim of universal command support.
 
 Input:
 
@@ -552,6 +558,6 @@ manual cases in the [Promptify test plan](skills/promptify/shared/test-plan.md).
 ## Limitations
 
 - No npm CLI, installer, or automatic host registration.
-- No Codex adapter; this repository targets Claude Code skills only.
-- No web UI, hosted service, cloud sync, telemetry, or MCP indexer.
-- Execution-stage capability depends on Claude Code itself, and by default requires user confirmation after brief generation.
+- Codex loads the same Markdown skill directly without a separate adapter.
+- No web UI, runtime or hosted service, database, cloud sync, telemetry, or MCP indexer.
+- Execution uses the permissions of the current session. The default flow asks for confirmation after the brief. In restate mode, “Confirm and run” starts the task directly.
