@@ -6,12 +6,16 @@ Promptify uses this file as the canonical version record. Versions follow SemVer
 - MINOR: new templates, modes, or notable workflow behavior.
 - MAJOR: breaking layout or behavior changes.
 
-## Unreleased
+## 0.9.0 - 2026-12-14
 
 ### Added
 
 - Added opt-in `restate` (复述) mode to reflect the user's goal and problem. Users can correct the reflection and choose “Confirm and run” (确认并执行) to start the task directly. They can also request polishing after confirmation. Brainstorm reuses only the reflection rule.
 - Prompt polish now invites users to choose and run one of the three versions in the same conversation. Users can ask for rewrites only.
+
+### Changed
+
+- Documented how to use `$promptify 复述` in Codex. Acknowledging a reflection with “yes” or “对” only confirms understanding. High-risk edits still require an impact assessment and separate approval.
 
 ## 0.8.0 - 2026-12-02
 
