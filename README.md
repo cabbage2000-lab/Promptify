@@ -387,7 +387,7 @@ No implementation happens before the design gate passes. Hidden complexity (such
 
 ## Project boundaries and verification
 
-Install just the Markdown in `skills/promptify/` with its `shared/` directory intact. Verify the same skill separately in Codex and Claude Code. Promptify has no npm CLI, installer, host adapter, web UI, runtime service, database, cloud sync, telemetry or MCP indexer.
+Install just the Markdown in `skills/promptify/` with its `shared/` directory intact. Local Codex is the sole test host for installation, behavior and release verification. Promptify has no npm CLI, installer, host adapter, web UI, runtime service, database, cloud sync, telemetry or MCP indexer.
 
 Maintainers run `node --test tests/*.test.mjs` and `git diff --check HEAD` at the repository root. Node.js is only used for repository checks. Every PR runs `Promptify checks`. Verify routing, tool calls and actual outcomes separately using the [test plan](skills/promptify/shared/test-plan.md).
 

@@ -5,7 +5,7 @@
 Accepted. Updates the loading policy of ADR 0002 and clarifies the maintenance
 boundary of ADR 0001. The execution boundaries of ADRs 0003 through 0006 remain.
 
-[ADR 0008](0008-native-codex-support.md) updates the supported hosts.
+[ADR 0008](0008-native-codex-support.md) supersedes the host and verification policy below.
 
 ## Context
 

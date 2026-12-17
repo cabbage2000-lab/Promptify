@@ -30,8 +30,9 @@ evaluates candidates.
 
 ## Consequences
 
-Test installation and actual behavior separately for each host. Record the
-selected skill path to detect duplicate installs. A passing structural check
-or one host's result gives no evidence about another host's tool calls.
+Use local Codex as the sole test host, including for release verification.
+Record the selected skill path to detect duplicate installs. Repository checks
+cover both sets of examples. Those checks and local Codex results do not
+establish runtime behavior in Claude Code.
 The sequential path separates generation and evaluation by procedure within
 one session. Host permissions and a fixed scorer remain important for isolation.

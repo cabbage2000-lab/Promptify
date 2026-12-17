@@ -25,8 +25,14 @@ product as recorded in `docs/adr/0007-verifiable-briefs-and-repository-checks.md
 - Record durable decisions in `docs/adr/` and rejected directions in
   `docs/out-of-scope/`.
 
-## Verification
+## Project memory
+
+Use local Codex (`$promptify`) as the only host for all Promptify testing
+and verification, including installation, behavior, regression and release
+checks. Keep Claude Code compatibility. Never install, sign in to or run
+Claude Code for tests. If local Codex is unavailable, report the affected
+checks as unverified and explain why.
 
 After Markdown or skill changes, follow the [test plan](skills/promptify/shared/test-plan.md).
 Run `node --test tests/*.test.mjs` and `git diff --check HEAD` at the root.
-Report discovery, behavior, skipped checks and reasons per host.
+Report repository checks and local Codex results separately.

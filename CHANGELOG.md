@@ -23,7 +23,7 @@ Promptify uses this file as the canonical version record. Versions follow SemVer
 ### Added
 
 - Codex support through `$promptify`, using the same skill, modes and templates as Claude Code's `/promptify`. Codex runs Evolve sequentially without installing agents or workflows.
-- Repository-only PR checks for skill structure, both hosts' installation examples, template inventories, specialized output labels and simulated Evolve runs. Verify each host's behavior separately.
+- Repository-only PR checks for skill structure, both hosts' installation examples, template inventories, specialized output labels and simulated Evolve runs. Use local Codex as the sole host for all tests and release verification.
 
 ## 0.9.0 - 2026-12-14
 

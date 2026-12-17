@@ -375,7 +375,7 @@ skill 会一次只问一个聚焦问题（目的、受众、约束、成功标�
 
 ## 项目边界与验证
 
-只分发 `skills/promptify/` 中的 Markdown，保留同目录的 `shared/`。Codex 和 Claude Code 共用一份技能，分别验证。项目不提供 npm CLI、安装器、宿主适配器、Web 界面、运行时服务、数据库、云同步、遥测或 MCP 索引器。
+只分发 `skills/promptify/` 中的 Markdown，保留同目录的 `shared/`。Codex 和 Claude Code 共用一份技能。安装、行为、回归和发布验收均使用本地 Codex。项目不提供 npm CLI、安装器、宿主适配器、Web 界面、运行时服务、数据库、云同步、遥测或 MCP 索引器。
 
 维护者在仓库根目录运行 `node --test tests/*.test.mjs` 和 `git diff --check HEAD`。Node.js 仅供仓库检查使用。每个 PR 运行 `Promptify checks`。模型路由、工具调用和实际效果另按[测试计划](skills/promptify/shared/test-plan.md)验证。
 
