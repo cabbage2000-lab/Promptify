@@ -24,7 +24,7 @@ By default, after each complete reflection in restate mode, add a separate line 
 
 ## Execute the confirmed request
 
-Use the original request with all corrections as the active task. Preserve constraints and identifiers even if the reflection omitted them. Proceed directly under execution-after-confirmation in `shared/brief-standard.md`, skipping polish, a new brief, and any repeat execution question. Honor the task's stopping point, such as returning only a plan.
+Use the original request with all corrections as the active task. Preserve constraints and identifiers even if the reflection omitted them. Proceed directly under execution-after-confirmation in `shared/completion.md`, skipping polish, a new brief, and any repeat execution question. Honor the task's stopping point, such as returning only a plan.
 
 Apply `shared/safety.md` to the corrected task. For high-risk or destructive edits, the choice starts analysis-first. Explain the impact and obtain separate explicit confirmation before editing.
 

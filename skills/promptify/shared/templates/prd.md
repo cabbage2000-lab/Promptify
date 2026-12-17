@@ -1,5 +1,11 @@
 # PRD Template
 
+Use `shared/context-discovery.md` to synthesize the current conversation and
+minimal project evidence. Ask at most one focused question if a missing decision
+would make the PRD misleading. Otherwise record uncertainty in the final section.
+Return the seven sections in the user's language and stop. Do not publish, edit
+files, or begin implementation.
+
 ## PRD
 
 问题陈述：

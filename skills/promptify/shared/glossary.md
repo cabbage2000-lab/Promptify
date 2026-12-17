@@ -5,7 +5,7 @@ Use these terms consistently across Promptify docs, templates, and skill instruc
 ## Core Terms
 
 **Brief**:
-A compact task contract generated from short developer intent. A brief tells the host assistant the goal, mode, context to inspect, requirements, and any safety gate.
+A compact task contract generated from short developer intent. A brief tells the host assistant the goal, mode, context to inspect, requirements, applicable acceptance criteria and any safety gate.
 _Avoid_: prompt template, full spec, implementation plan, unless referring to a specific external artifact.
 
 **Prompt-first**:
@@ -33,8 +33,18 @@ A mode for staged implementation design. It can investigate relevant context whe
 **Analysis-first**:
 A safety mode for high-risk work. It identifies affected areas, blast radius, verification, and confirmation needs before any high-risk or destructive edit.
 
+**Acceptance**:
+The `验收` block for complex, long-running, multi-criterion or high-risk briefs.
+Each criterion pairs an observable outcome with evidence. Simple briefs keep
+the check in Requirements.
+
+**Completion**:
+The point at which all acceptance criteria have been verified and constraints
+preserved. `shared/completion.md` defines how to report partial progress,
+blocked steps and explicit limits.
+
 **Safety gate**:
-The confirmation requirement included when a task contains high-risk signals or destructive actions. It must state proposed action, affected areas, expected behavior change, verification plan, risks, and rollback or recovery notes when relevant.
+The confirmation requirement included before a high-risk or destructive action. It must state proposed action, affected areas, expected behavior change, verification plan, risks, and rollback or recovery notes when relevant.
 
 **Task routing**:
 The lightweight classification step that maps user intent to a task type and template.
@@ -72,7 +82,7 @@ The confirmation requirement in brainstorm mode: no implementation action before
 A product requirement document synthesized from current conversation and minimal project context. It describes the problem, solution, user stories, implementation decisions, testing decisions, out of scope, and open notes. It is not an execution plan and does not publish to an issue tracker.
 
 **Evolution loop**:
-A score-driven generational optimization flow for evolve briefs. A deterministic orchestrator runs generations; each generation executes the evaluation contract, records the score into the run history, and lets a feedback role write the next candidate. Defined in `shared/evolution-loop.md`.
+A score-driven generational optimization flow for evolve briefs. The coordinator checks the baseline and stop conditions, asks read-only authors for candidates and records verified evaluations separately. Defined in `shared/evolution-loop.md`.
 _Avoid_: genetic algorithm, auto-retry.
 
 **Evaluation contract**:
@@ -83,7 +93,7 @@ _Avoid_: vague success language such as "make it better".
 The four-principle behavior contract that every generated brief defaults to. Defined in `shared/principles.md`. The principles shape brief content; they do not add new brief blocks or modes.
 
 **Think Before Coding**:
-Principle 1. State assumptions, surface tradeoffs, and stop on confusion instead of picking one interpretation silently.
+Principle 1. State assumptions, investigate resolvable uncertainty and clarify choices that could change the requested result.
 _Avoid_: silent assumption, drive-by interpretation.
 
 **Simplicity First**:
@@ -102,7 +112,7 @@ _Avoid_: vague success language such as "make it work".
 
 - Promptify turns short developer intent into a brief.
 - Task routing chooses the template used to generate the brief.
-- Brief standard defines the required blocks and mode behavior for generated briefs.
+- The brief standard defines compact output. The skill entry selects the applicable mode and its sources.
 - Brief principles define the default behavior contract every generated brief must reflect.
 - Safety rules decide whether a brief needs a safety gate or analysis-first handling.
 - Context discovery tells the host assistant what to inspect before filling or executing a brief.

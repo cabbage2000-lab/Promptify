@@ -13,7 +13,7 @@ The principles do not add new brief blocks. They tell the brief author how to fi
 - State assumptions explicitly when input is vague; do not pick one interpretation silently.
 - If multiple interpretations exist, present them in the brief or ask one focused clarification question.
 - If a simpler approach exists, surface it in the goal or requirements block.
-- If something is unclear, stop and name what is confusing instead of guessing.
+- Investigate resolvable uncertainty. Ask when an unresolved choice would change scope, acceptance or authority.
 
 Where it lands in the brief:
 - `目标` / `Goal`: concrete restatement, not generic restatement of input.
@@ -55,7 +55,7 @@ Self-check: Does every changed line trace directly to the user's request?
 
 ## 4. Goal-Driven Verification
 
-**Transform imperative tasks into verifiable goals. Loop until verified.**
+**Transform tasks into verifiable goals. Follow `shared/completion.md` for stopping conditions.**
 
 - Convert "fix X" into "write a test that reproduces X, then make it pass".
 - Convert "add Y" into "define the inputs and outputs Y must produce, then verify them".
@@ -64,7 +64,7 @@ Self-check: Does every changed line trace directly to the user's request?
 
 Where it lands in the brief:
 - `目标` / `Goal`: a verifiable outcome, not an imperative verb.
-- `要求` / `Requirements`: the verification command, test, or check that proves the goal was met; explicit fallback when no command can run.
+- `要求` / `Requirements` or `验收` / `Acceptance` holds concrete checks and expected observations. State a fallback when no command can run.
 - Final report: must state what was verified and how.
 
 Self-check: After execution, could an outside reader reproduce the verification from the brief alone?
