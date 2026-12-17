@@ -40,12 +40,10 @@ technical identifiers. The Chinese labels in templates are content guides.
 ## Stopping points
 
 - **Guided prompt-first** shows the brief and asks whether to execute. Wait
-  before changing files or running task commands.
+  before changing files or running task commands. For high-risk work, ask
+  only whether to begin impact analysis. Request approval for the actual
+  action after presenting that analysis in the next turn.
 - **Prompt-only** returns the brief and stops. Put checks and any safety gate
   in the future executor's instructions. Omit the execution invitation.
-- **Execution-after-confirmation** uses the accepted brief, corrected request
-  or selected wording within its stated scope. Inspect the workspace before
-  editing and follow `shared/completion.md` and `shared/safety.md`.
-
-Review-only, plan-only, prd-only, goal, handoff, brainstorm, polish and restate
-use the outputs and stopping points in `SKILL.md` and their selected sources.
+- On confirmation carry the agreed scope into `shared/completion.md` and
+  apply `shared/safety.md`.

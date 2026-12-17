@@ -16,22 +16,19 @@ Select the requested output before inspecting the project. Read only the
 sources for that path. An explicit request for a brief about a task uses the
 compact path even if the task itself would normally have a different output.
 
-- **Restate or polish** — follow `shared/restate.md` or `shared/polish.md`,
-  including pending replies. Use only the conversation and supplied material
-  until the user chooses execution.
+- **Restate or polish** — follow `shared/restate.md` or `shared/polish.md`
+  for the request and pending replies. Defer project access until execution.
 - **Brainstorm** — follow `shared/context-discovery.md` and `shared/brainstorm.md`.
-  Use its consensus loop and design gate. Offer the next step after design
-  approval. Probe approval covers only that probe.
-- **Goal or handoff** — use `shared/completion.md` and the selected template.
-  Draft a goal from the conversation by default. For handoff, verify progress.
-  Use `shared/context-discovery.md` for permitted reads. Return one paste-ready
-  prompt and stop. Leave native Goal controls to the host.
+  Keep the consensus loop and design gate.
+- **Goal or handoff** — use `shared/context-discovery.md`, `shared/completion.md`
+  and the selected template. Verify handoff progress. Return one paste-ready
+  prompt and stop.
 - **Review, plan or PRD** — use `shared/context-discovery.md` and the matching
   template. Deliver findings first, a staged plan, or a PRD respectively.
   Keep project actions read-only and stop after the requested output.
-- **Compact brief** — use `shared/brief-standard.md`, `shared/context-discovery.md`
-  and the one routed template. For evolve, apply the host rules below.
-  Show the brief, then ask whether to execute. In prompt-only, end at the brief.
+- **Compact brief** — follow the output and stopping rules in
+  `shared/brief-standard.md`. Use `shared/context-discovery.md` and the one
+  routed template. For Evolve, apply the host rules below.
 
 On confirmed execution use `shared/completion.md` and recheck safety for the
 actual scope. Honor the selected task's stopping point. For high-risk actions,

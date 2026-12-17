@@ -73,7 +73,7 @@ _Avoid_: broad interview, requirements dump.
 The three-step alignment cycle in brainstorm mode: discover intent with one focused question at a time, reflect understanding back while separating user statements from assumptions, and carry the agreed intent into every later design choice.
 
 **Scale tier**:
-The brainstorm-mode classification of a piece of work: spike (feasibility probe with throwaway output), bounded (small change to a flow that already exists in the repository, designed in conversation), or architectural (new project, new subsystem, or changed interface relationships, designed in full). Tiers upgrade mid-flight, never downgrade.
+Brainstorm classifies work as spike (disposable feasibility probe), bounded (small change to an existing flow), or architectural (new project, subsystem or interface relationships). Reassess when new complexity emerges or the user confirms a smaller scope. Approval applies only to the agreed design or probe.
 
 **Design gate**:
 The confirmation requirement in brainstorm mode: no implementation action before the user approves the design required by the selected scale tier. Approval covers only the step it was given for; each following step needs its own approval.
