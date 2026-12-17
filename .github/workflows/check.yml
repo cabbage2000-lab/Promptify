@@ -1,0 +1,24 @@
+name: Promptify QA
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Promptify checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Check skill contracts and simulate Evolve
+        run: node --test tests/*.test.mjs
+      - name: Check the diff for whitespace errors
+        run: git diff --check HEAD^ HEAD
