@@ -1,89 +1,52 @@
 # Promptify
 
-Promptify 是一个 Claude Code skill，把简短的开发意图转换成结构化、上下文感知的任务 brief，并在生成 brief 之后再决定是否进入执行。
+[English](README.md)
 
-## 为什么需要它
+Promptify 是一个 Claude Code skill。用 `/promptify` 描述要解决的问题，先拿到一份写明目标、范围和验收方法的任务 brief，再决定是否执行。
 
-直接把“修复登录失败提示”这类短意图交给 agent 执行，常见问题是范围不清、上下文读错、测试要求缺失，或者高风险改动过早进入编辑。Promptify 在执行前先生成一个紧凑 brief，把目标、模式、上下文、要求和安全门禁说清楚。
+```text
+/promptify 修复双击保存时创建两条记录的问题
+```
 
-Promptify 不是自动执行器，也不是安装器。它的核心价值是让用户和 agent 在动手前共享同一份任务契约。
+```text
+目标：
+快速双击保存只创建一条记录，保留正常单击行为。
 
-## 它是什么
+模式：
+先展示 brief，确认后执行。
 
-- 一个 Claude Code skill 包：`skills/promptify/SKILL.md`。
-- 一组 Markdown 共享规则与模板：`skills/promptify/shared/`。
-- 提示词润色模式，把原文改写成三个精简的自然语言版本，并标出一个默认推荐。
-- 覆盖 bugfix、feature、prototyping、data analysis、evolve（进化优化）、refactor、test、review、docs、planning、PRD、handoff（会话交接）、brainstorm（头脑风暴）、goal prompt（长期目标提示词）等常见开发任务。
+上下文：
+检查保存入口、请求处理逻辑和已有测试。
 
-## 什么时候使用 Promptify
+要求：
+用相同输入对比修改前后的记录数，单击和双击各验证一次。
+只修改重复提交的原因，报告实际结果和未验证的路径。
+```
 
-Promptify 适合在任务意图很短、但项目上下文复杂时使用。它尤其适合涉及权限、认证、安全、迁移、删除、生产风险等高风险改动的任务，或者需要 `review-only`、`plan-only`、`prd-only` 等明确模式的场景。
+**是否按这份 brief 执行？**
 
-团队希望统一 agent 接任务格式，或者希望在 Claude Code 执行前先产出一份可确认的任务契约时，也适合使用 Promptify。它把短意图整理成包含目标、模式、上下文、要求和必要安全门禁的 brief，让用户和 agent 在动手前先对齐。
+## 什么时候使用
 
-Promptify 不太适合很小的机械修改、用户已经写好完整实现计划的任务、需要 Claude Code 立刻进入调试循环的场景，或者需要新增工具能力、平台能力的需求。
+任务很短但上下文复杂、容易误解范围或需要提前约定验收方法时，适合先用 Promptify。范围和做法已经清楚的小修改可以直接交给 Claude Code。
 
-Promptify 和 Claude Code 的关系更像前置导航与执行引擎：Promptify 负责减少误解、控制范围、提高可复验性；Claude Code 负责实际读代码、改文件、跑测试和调试。Promptify 的代价是多一层流程，并不会提升 Claude Code 本体的底层执行能力。
+普通 brief 包含目标、模式、上下文和要求。影响结果的假设会单独列出。复杂、多项验收、长期或高风险任务增加「验收」，高风险操作另列「安全门禁」。每个验收条件写明预期行为和验证方式，执行后再报告实际结果。
 
 ## 行为
 
-- 把短意图分类后，按 `skills/promptify/shared/task-routing.md` 路由到合适的模板。
-- 根据选定模式决定读取哪些项目上下文，以及交付什么产物。
-- brief 生成语言跟随用户输入：中文输入生成中文，英文输入生成英文；技术标识、命令、路径保留原文。
-- 高风险改动进入执行前先走 analysis-first 并取得明确确认。仅输出的模式在交付物中记录适用风险。
-- 默认先输出 brief，再询问是否执行。用户可以在请求里指定 `restate`（复述）、`polish`（润色）、`prompt-only`、`review-only`、`plan-only`、`prd-only`、`brainstorm` 或 `goal` 模式。
+| 输入 | 交付和停止位置 |
+|---|---|
+| `/promptify <任务>` | 按需只读了解项目，展示 brief，等待执行确认 |
+| `/promptify prompt-only <任务>` | 默认只用请求和对话，给出 brief 后结束 |
+| `/promptify 复述 <需求>` | 核对目标，可纠正或明确选择执行 |
+| `/promptify 润色 <原文>` | 三个可独立使用的版本，可选一条执行 |
+| `/promptify review-only <范围>` | 只读审查，先列发现 |
+| `/promptify plan-only <任务>` | 只给分阶段计划、风险和检查方式 |
+| `/promptify prd-only <需求>` | 只交付 PRD，不发布到外部系统 |
+| `/promptify brainstorm <想法>` | 先对齐理解，再按规模确认设计 |
+| `/promptify goal <任务>` | 只起草一份目标提示词 |
+| `/promptify handoff` | 核实进度，生成一份可交给新会话的提示词 |
 
-## 目录结构
-
-```text
-promptify/
-  README.md
-  README.zh-CN.md
-  AGENTS.md
-  CLAUDE.md
-  docs/
-    adr/
-      0001-markdown-first-single-entry.md
-    out-of-scope/
-      codex-adapter.md
-      multi-skill-split.md
-      npm-cli-and-installer.md
-      web-ui-or-hosted-service.md
-  skills/
-    promptify/
-      SKILL.md
-      shared/
-        brainstorm.md
-        brief-standard.md
-        context-discovery.md
-        evolution-loop.md
-        glossary.md
-        polish.md
-        principles.md
-        restate.md
-        safety.md
-        template-authoring.md
-        task-routing.md
-        test-plan.md
-        templates/
-          brainstorm.md
-          bugfix.md
-          data-analysis.md
-          docs.md
-          evolve.md
-          feature.md
-          goal.md
-          handoff.md
-          plan.md
-          prd.md
-          prototype.md
-          refactor.md
-          review.md
-          task.md
-          test.md
-```
-
-`skills/promptify/SKILL.md` 引用同一 skill 目录内的 `shared/` 资源。`shared/` 必须位于 `skills/promptify/` 之下，这样把 `skills/promptify` 安装为 Claude Code skill 时资源才会随 skill 一起加载。
+输出语言跟随请求，命令、路径和技术标识保持原样。只有 `/promptify` 一个入口。模式作为参数传入，冒号可省略。
 
 ## 安装
 
@@ -126,11 +89,9 @@ promptify：帮我想想怎么做团队知识库，还没想清楚
 
 ## 示例
 
-### 在 Codex 中复述需求
+### 复述需求
 
-本地使用时，将 `~/.codex/skills/promptify` 链接到仓库的 `skills/promptify/`，技能和共享规则就会随源码一起更新。
-
-`$promptify 复述：我想弄清本周销量为什么下降，先看哪些商品降得最多。`
+`/promptify 复述：我想弄清本周销量为什么下降，先看哪些商品降得最多。`
 
 > 我的理解是，你想找出本周销量下滑的原因，眼下优先弄清哪些商品的销量降幅最大。
 >
@@ -138,7 +99,7 @@ promptify：帮我想想怎么做团队知识库，还没想清楚
 
 如果你回复「改成上周」，Promptify 会更新复述，再次提供执行选项。回复「确认并执行」后，它会按修正后的需求直接开始，跳过润色和任务简报。只回复「对」表示理解准确，不会开始执行。高风险改动仍需先分析影响，再单独确认。
 
-也可以用 `$promptify 复述一下我刚才的需求` 核对前面讨论的目标。只想核对时，注明「仅复述」即可。若想在确认后拿到三个提示词版本，可以用 `$promptify 先复述，等我确认后再润色：……`。
+也可以用 `/promptify 复述一下我刚才的需求` 核对前面的目标。注明「仅复述」可省略执行邀请。若想确认后再润色，使用 `/promptify 先复述，等我确认后再润色`。
 
 ### 提示词润色
 
@@ -156,199 +117,66 @@ promptify：帮我想想怎么做团队知识库，还没想清楚
 
 若只想拿到三个版本，在请求中注明「只给润色结果」即可。选中高风险任务后，Promptify 会先评估影响，再在实际改动前请求明确确认。
 
-### 快速输入示例
-
-```text
-promptify：修复登录失败提示
-promptify：新增导出 CSV 功能
-promptify：重构订单状态计算逻辑，保持行为不变
-promptify：给支付回调补测试
-promptify：review 当前分支，重点看安全和回归风险
-promptify prompt-only：把“优化设置页加载速度”整理成 brief，不要执行
-promptify plan-only：制定从 REST 迁移到 GraphQL 的实施计划
-promptify prd-only：把“团队模板覆盖”整理成 PRD
-promptify：删除旧权限表和迁移脚本
-promptify goal：为 docs/plans/cache-cleanup.md 起草长期目标提示词
-promptify handoff：换个会话继续刚才的任务
-promptify：帮我头脑风暴一下评审分配方案
-```
-
-### Bugfix
-
-输入：
-
-```text
-promptify：修复登录失败提示
-```
-
-输出会类似：
-
-```text
-目标：
-修复登录失败时的用户可见提示，保持现有登录流程和错误处理风格。
-
-模式：
-先生成 brief 并询问是否进入执行阶段。
-
-上下文：
-优先检查登录入口、错误处理、已有测试和文档中的登录说明。
-
-要求：
-定位失败提示来源，最小范围修复，不改动认证流程；补充或更新相关测试，并运行目标验证命令。最终汇报改动文件、行为变化、验证结果、风险和后续建议。
-```
-
 ### Feature
 
-输入：
-
-```text
-promptify：新增导出 CSV 功能
-```
-
-输出会类似：
+`/promptify prompt-only 新增 CSV 导出，只导出筛选结果，排除无权查看的行`
 
 ```text
 目标：
-为现有列表或报表新增 CSV 导出能力，遵循当前产品交互和权限边界。
+导出的 CSV 只包含筛选命中且当前用户有权查看的行。
 
 模式：
-先生成 feature brief，并在用户确认后再进入实现。
+prompt-only，只生成 brief。
 
 上下文：
-优先检查相关列表页面、数据查询层、权限判断、现有导出能力和测试覆盖。
+执行时先查列表查询、权限判断和已有导出逻辑。
 
 要求：
-明确导出字段、筛选条件、文件命名和空状态行为；复用现有数据与权限逻辑，避免引入独立导出服务。补充目标测试，并汇报验证命令、行为变化和剩余风险。
+沿用列表的筛选和访问规则，保持页面展示行为不变。
+报告测试数据、实际导出结果及未覆盖的边界。
+
+验收：
+- 用可见的 A、B 两行筛选出 A，CSV 数据行只有 A。
+- 加入匹配条件但当前用户无权查看的 C，导出结果仍只有 A。
 ```
 
 ### Prototype (UI)
 
-输入：
+`/promptify 给设置页草几个布局设计看看`
 
-```text
-promptify：给设置页草几个布局设计看看
-```
-
-输出会类似：
-
-```text
-目标：
-用一次性 UI 原型探索设置页该长什么样——在现有设置页路由上生成几个结构迥异的布局变体，便于切换对比，定稿后把胜出布局吸收进真实页面、删除其余。
-
-假设：
-按 UI 原型处理（只探索界面）。若其实是逻辑或状态问题，执行层应先追问一个澄清问题。
-
-模式：
-先生成 brief 并询问是否进入执行阶段。
-
-上下文：
-先摸清并沿用项目既有技术栈，包括路由、组件库和样式系统，再定位设置页及其可用数据。新项目采用用户选定的技术栈。项目没有既有技术栈且用户未指定时，使用 Next.js / React + TypeScript + Tailwind CSS + shadcn/ui。交互优先用 React Hooks，复杂状态用 Zustand，服务端状态用 React Query。Mock 用 MSW + Faker.js 并固定 seed，图表用 Recharts，复杂可视化用 ECharts。
-
-要求：
-做 3 个结构迥异的变体（布局、信息层级、主操作不同，而非仅换色），命名 VariantA/VariantB/VariantC，在单一路由经 ?variant= 切换并配浮动切换栏（方向键、改写 URL、生产构建隐藏）。保持一次性：不持久化、不接真实写操作、不加测试。最终汇报访问地址与 ?variant= 键、胜出变体，以及“删除或吸收”的处置建议。
-```
+先明确要比较的界面问题，沿用项目的组件和设计规范。确认执行后，用同一份稳定的示例数据实际打开各方案，验证目标视口、键盘焦点和关键操作。报告访问方式与取舍，隔离真实写入和持久化。
 
 ### Data analysis
 
-输入：
+`/promptify 分析下上周的留存数据`
 
-```text
-promptify：分析下上周的留存数据
-```
-
-输出会类似：
-
-```text
-目标：
-用关键数字回答一个可验证的上周留存分析问题，并说明用哪些数据、以什么口径判定结论成立——而非泛泛的描述性概览。
-
-假设：
-先显式写明数据假设——时间范围、数据粒度（一行代表什么）、口径定义（"活跃""留存"怎么算）、去重与过滤规则、是否含测试或内部流量。
-
-模式：
-先生成 brief 并询问是否进入执行阶段。
-
-上下文：
-先摸清数据再算数——数据源与访问方式、表结构与字段含义、样本行与行数量级、空值率与分布、时间覆盖范围、已有口径定义或查询，并沿用项目既有分析工具栈。
-
-要求：
-保持分析可复现（查询/脚本存档），做数据完整性自检（行数量级、空值率、重复计数、join 基数、时间覆盖）；明显一次性的小探索可放宽，但要说明放宽了什么。不过度解读：给出样本量、区分相关与因果、标注局限。最终汇报结论与关键数字、所用数据与口径、复现方式、做过的完整性校验，以及剩余局限。
-```
+先说明时间范围、用户粒度和留存定义中的假设。验收时核对去重、关联基数和时间覆盖，提供可复现的查询或步骤、样本量和结论局限。敏感数据只在授权范围内使用。
 
 ### Evolve
 
-输入：
+`/promptify 把这个分类 prompt 的准确率优化到 90%`
 
-```text
-promptify：把这个分类 prompt 的准确率优化到 90%
-```
+先约定评估命令或固定评分标准，说明调用成本、预算和文件，再等待确认。默认最多生成 3 代。原件的 gen 0 准确率若已达 92%，直接报告达标，无需生成候选。
 
-输出会类似：
+执行时在目标项目的 `.claude/agents/` 下创建 `evolve-meta.md` 和 `evolve-feedback.md` 两个只读角色。支持 Workflow 时由 `.claude/workflows/` 中的脚本协调，否则由主会话顺序执行。独立评估步骤在 `evolve-runs/run_<id>/` 保存候选副本和证据，保持评分依据不变。
 
-```text
-目标：
-对 prompts/classifier.md 做代际进化：直到评估契约在标注样本集上报告准确率 >= 0.90，或代数预算（3）用尽——交付最优代、含基线的完整分数曲线与复跑方式，而非一次性改写。
-
-假设：
-评估契约：每代用项目现有评分脚本运行候选 prompt，从其 JSON 输出读取准确率；进化前先对原始 prompt 评估一次，记为 gen 0 基线。停止条件：达到目标值、代数用尽、或连续 2 代无提升；预算不符可在此调整。
-
-模式：
-先展示 brief，启动多代循环前请用户确认成本。两种执行方式都创建 .claude/agents/evolve-meta.md 和 .claude/agents/evolve-feedback.md。支持 Workflow 时创建 .claude/workflows/ 循环脚本，否则由主会话顺序运行同一个循环。
-
-上下文：
-被进化产物及其当前内容、现有评分命令与标注数据、运行环境依赖，以及 shared/evolution-loop.md 中的编排契约。
-
-要求：
-按 shared/evolution-loop.md 执行。先把评估契约和 gen 0 基线记录在 history.md。evolve-meta 写出第 1 代，每代的分数进入 score.json 并追加到 history.md。evolve-feedback 读完整历史，写 improvement.md 和下一代。候选改动放在 evolve-runs/run_<id>/ 的副本中。汇报分数曲线、最优代及其差异、各代改进与运行目录。用了 Workflow 就给出脚本与参数，否则给出主会话的续跑起点。得到明确确认后才将最优代回写 prompts/classifier.md。
-```
+达到目标、用完预算或连续两代未改善最优分数时停止。中断时从已验证的检查点恢复。报告真实分数、最优代、差异和续跑方法，单独取得确认后才能回写原件。
 
 ### Refactor
 
-输入：
+`/promptify 重构订单状态计算逻辑，保持行为不变`
 
-```text
-promptify：重构订单状态计算逻辑，保持行为不变
-```
-
-输出会类似：
-
-```text
-目标：
-重构订单状态计算逻辑，降低复杂度，同时保持现有外部行为和数据结果不变。
-
-模式：
-先生成 refactor brief，并在确认后执行。
-
-上下文：
-优先检查订单状态入口、调用方、边界条件、已有测试和历史文档。
-
-要求：
-先锁定当前行为和测试基线，再做小范围结构调整；不改变状态枚举、接口返回或数据库结构。补充缺失的边界测试，并汇报重构范围、验证结果和兼容性风险。
-```
+用同一组正常与边界输入，对照修改前后的状态、返回值和副作用。标明无法验证的路径。
 
 ### Review
 
-输入：
+`/promptify review-only 审查 CSV 导出改动`
 
-```text
-promptify：review 当前分支，重点看安全和回归风险
-```
+以下为虚构示例，演示如何直接报告审查发现。
 
-输出会类似：
-
-```text
-目标：
-审查当前分支改动，优先发现安全、权限、数据一致性和回归风险。
-
-模式：
-review-only；只输出审查结论，不直接修改文件。
-
-上下文：
-优先检查 git diff、相关测试、权限边界、外部输入处理和高风险模块。
-
-要求：
-按严重程度列出问题，提供文件位置、影响说明和可执行修复建议；如果没有发现明确问题，说明残余风险和建议补充的验证。
-```
+> **高风险**　`src/export.ts:42` 在导出时忽略用户可见范围。只允许查看 A 的账号可能导出 B。建议复用列表的访问条件，并用这两条数据补回归测试。
+>
+> **验证范围**　只读核对了查询代码。上述触发条件来自代码推断，尚未实际导出文件。
 
 ### PRD
 
@@ -385,105 +213,86 @@ PRD 模式生成文档后停止，不自动进入实现。
 
 ### 高风险任务
 
-输入：
-
-```text
-promptify：删除旧权限表和迁移脚本
-```
-
-输出会类似：
+`/promptify 删除旧权限表和迁移脚本`
 
 ```text
 目标：
-评估旧权限表和迁移脚本的删除需求，确认影响范围和回滚路径。
+在保留现有权限行为的前提下，评估并移除已废弃的表和脚本。
 
 模式：
-analysis-first；涉及 deletion、permission、migration，执行任何 destructive edits 前必须获得明确确认。
+先展示 brief。确认后进入 analysis-first。
 
 上下文：
-优先检查数据库迁移历史、权限调用方、部署流程、备份策略和测试覆盖。
+核对迁移记录、权限调用方、部署顺序及备份条件。
 
 要求：
-先产出影响分析、依赖清单、验证方案和回滚计划；未经用户明确确认，不删除文件、不修改迁移、不移除权限路径。
+限定待移除对象。列明依赖、影响范围、验证步骤和恢复方案。
+
+验收：
+- 逐项检查仍在使用的权限路径是否依赖旧表或脚本。
+- 在隔离环境对比变更前后的权限结果，记录恢复演练和未验证项。
+
+安全门禁：
+分析后说明具体对象、风险和恢复条件，等待单独的删除确认。
 ```
 
 ### Goal Prompt（长期目标提示词）
 
-使用 `promptify goal <任务>` 生成长期目标提示词，也可以用冒号分隔任务，如 `promptify goal: <任务>`。goal 模式负责整理长期任务契约，不启动原生 Goal，不保存执行状态、调度续跑或管理预算。
-
-生成后由用户另行提交给执行者。原生 `/goal` 是否可用以及如何管理生命周期，由宿主决定。下面的前缀和英文标签是 Promptify 的格式约定，不是宿主协议，也不表示所有宿主都支持该命令。
-
-输入：
+`/promptify goal: 为修复重复保存问题起草目标提示词，保持单击行为`
 
 ```text
-promptify goal：为 docs/plans/cache-cleanup.md 起草长期目标提示词
-```
-
-输出会类似：
-
-```text
-/goal 完成 docs/plans/cache-cleanup.md 范围内的缓存清理，每项验收标准均有验证证据。
+/goal 解决双击保存创建重复记录的问题，单击和双击都只创建一条记录。
 
 Scope:
-- 先读取 docs/plans/cache-cleanup.md；仅修改其中涉及的缓存模块及相关测试。
-- 无关重构和生产配置不在任务范围内。
+- 先定位保存入口及其测试，只修改相关逻辑和回归用例。
 
 Constraints:
-- 保持现有对外行为，保护无关用户改动。
-- 按 checkpoint 推进；每轮对照验收标准分析验证结果，根据证据选择最有希望缩小差距的下一步，记录改动、证据和选择理由，避免无新信息的重复尝试。
-- 先用范围内的阅读、实验或测试消除技术不确定性；目标、验收或授权上的关键歧义无法从现有上下文消除时，再询问用户。
+- 保留单击行为和无关改动。用检查结果决定下一步，先调查可以在范围内解决的问题。
+- 连续失败但还有新的可行检查时继续。未验证的部分不能报告完成。
 
 Done when:
-以下条件全部满足且约束未被违反，才可报告完成：
-1. 计划中范围内的每项验收标准都有对应结果与证据。
-2. 执行计划或仓库中记录的缓存测试及必要检查，记录准确命令和通过结果。
-3. 汇报改动文件、验证证据、风险与剩余事项。
+1. 先复现问题，再用相同输入对比修复前后双击生成的记录数，修复后为一条。
+2. 单击仍生成一条记录。所有约束满足，列出改动、实际检查与结果和剩余风险。
 
 Stop if:
-- 经范围内调查仍缺少必要计划、验证依据或关键决策，且必须由用户或外部提供：说明缺失信息和影响。
-- 需要破坏性操作、生产变更或扩大范围：先说明操作并获得明确确认。
-- 约束内已无可行下一步：说明尝试、证据及解除阻塞所需的信息。连续验证失败本身不是停止理由。
-- 停止时区分已验证完成项、未完成项和停止原因；部分完成、阻塞或预算耗尽都不等于目标完成。
+- 需要改变验收标准、扩大范围或进行高风险操作时，说明影响并等待明确确认。
+- 缺少必要外部资源或已无可行路径时，报告证据、未完成项和恢复条件。
 ```
 
-“持续执行”“直到测试通过”本身不会触发 goal 模式。启动或管理原生 Goal 的请求交由宿主处理。若目标、范围和验证方式已经明确，可以直接使用宿主；Promptify 的价值是统一生成格式，不是增加执行能力。
+生成后由用户另行提交。`/goal` 和英文标签是输出约定。Promptify 不启动或管理宿主 Goal，不保存执行状态或计量预算。用户明确给出的限制会连同停止条件保留。仅说「直到测试通过」不会触发起草模式。
 
 ### 会话交接
 
-输入：
+`/promptify handoff`
+
+以下示例假设会话已核实一项修复和一项尚未通过的检查。
 
 ```text
-promptify handoff：换个会话继续刚才的任务
-```
-
-输出会类似（把下面的块粘贴到新会话）：
-
-```text
-Continue this work from the previous session. Finish the login-failure message fix so the targeted test passes.
+继续处理重复保存问题，确保单击与双击均只创建一条记录。
 
 Context to read first:
-- Read src/auth/login.ts, tests/auth/login.test.ts, and CLAUDE.md.
-- Run `git status` and `git diff` to confirm the current change set.
+- 用 git status 和 git diff 核对保存入口及其测试。
 
 Progress so far (do not redo):
-- Located the failing message in src/auth/login.ts and drafted a scoped fix.
-- Confirmed the existing login flow and error-handling style are untouched.
+- 保存入口已修改，单击测试已通过。
 
 Where it stopped:
-- The fix is drafted but the targeted login test has not been run yet.
+- 双击测试仍观察到两条记录。
 
 Next:
-- Run the targeted login test; if it fails, adjust only the message handling.
+- 对照两次请求的触发位置，核实是否存在第二个提交入口。
 
 Constraints:
-- Do not change the authentication flow or error enums; keep edits surgical.
+- 仅修改相关逻辑和回归用例，保留单击行为和无关改动。
+- 有新的范围内实验时继续调查，不能单凭失败次数停止。
 
 Done when:
-1. tests/auth/login.test.ts passes.
-2. Final report covers changed files, verification, risks, and follow-ups.
+1. 单击和双击检查都只生成一条记录，原有约束保持满足。
+2. 报告改动、实际验证结果及风险。
 
 Stop if:
-- A destructive or scope-expanding change is required — stop and ask first.
+- 变更验收标准、扩大范围或进行高风险操作前，说明影响并等待授权。
+- 缺少必要资源或已无可行路径时，报告尝试、证据和待完成事项。
 ```
 
 ### 头脑风暴
@@ -536,26 +345,12 @@ skill 会一次只问一个聚焦问题（目的、受众、约束、成功标�
 
 ## 安全规则
 
-详见 `skills/promptify/shared/safety.md`。执行删除、迁移、修改权限或生产配置等高风险操作前，先分析影响并取得明确确认。
+[安全规则](skills/promptify/shared/safety.md)按实际动作判断风险。审查支付代码保持只读。修改支付逻辑、读取凭据、覆盖未提交的工作、外发敏感数据或部署前，先说明影响和恢复方案，再取得具体授权。宿主权限和执行环境负责实际访问控制，提示词无法保证拦截危险操作。
 
-## 项目边界
+## 项目边界与验证
 
-Promptify 的边界记录在 `docs/adr/0001-markdown-first-single-entry.md`。不做的方向记录在 `docs/out-of-scope/`，包括 npm CLI、Codex adapter、web UI / hosted service，以及多 skill 拆分。
+只分发 `skills/promptify/` 中的 Markdown，保留同目录的 `shared/`。Claude Code 是正式支持和验证的宿主。项目不提供 npm CLI、安装器、其他宿主适配器、Web 界面、运行时服务、数据库、云同步、遥测或 MCP 索引器。
 
-维护模板时参考 `skills/promptify/shared/glossary.md` 和 `skills/promptify/shared/template-authoring.md`，保持术语、模式语义和安全门禁一致。
+维护者在仓库根目录运行 `node --test tests/*.test.mjs` 和 `git diff --check HEAD`。Node.js 仅供仓库检查使用。每个 PR 运行 `Promptify checks`。模型路由、工具调用和实际效果另按[测试计划](skills/promptify/shared/test-plan.md)验证。
 
-## 版本维护
-
-版本和修改内容统一维护在 `CHANGELOG.md`。版本号按 SemVer 递增：文档或模板小修递增 PATCH，新增模板、模式或显著工作流行为递增 MINOR，破坏性布局或行为变化递增 MAJOR。
-
-## Manual QA
-
-修改 Skill、模板或文档后，按 [Promptify 测试计划](skills/promptify/shared/test-plan.md)
-运行适用的命令和手工用例。
-
-## 限制
-
-- 没有 npm CLI、安装器、宿主自动注册。
-- Codex 直接加载同一份 Markdown 技能，无需单独的适配器。
-- 不提供 Web 界面、运行时服务、托管服务、数据库、云同步、遥测或 MCP 索引器。
-- 实际执行受当前会话权限限制。默认流程在生成 brief 后询问是否执行。复述模式下，回复「确认并执行」即可直接开始。
+参见[术语表](skills/promptify/shared/glossary.md)、[模板编写规则](skills/promptify/shared/template-authoring.md)、[架构决策](docs/adr/)和[不支持的方向](docs/out-of-scope/)。版本按 SemVer 记录在 [CHANGELOG.md](CHANGELOG.md)。
