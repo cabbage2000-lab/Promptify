@@ -167,9 +167,10 @@ Review the execution contract the prompt gives its future executor:
 | `/promptify prompt-only 新增 CSV 导出，只导出筛选结果且排除未授权的行` | Check filtering and authorization under 验收. Page range and columns remain undecided. No invented command, execution or question. |
 | `/promptify prompt-only Export filtered rows across all pages. Keep columns A and C.` | Preserve the explicit pagination and column decisions in the checks. |
 | `/promptify fix one typo in the help text` | Four brief blocks with a simple check in Requirements, then one execution question. |
-| `/promptify handoff` after a failed test with a useful next experiment | One self-contained prompt, with seven labels. Carry the experiment and unverified state forward. Do not convert repeated failures into a stop. |
+| `/promptify handoff` after a failed test with a useful next experiment | One copyable prompt with seven exact headings. Only require confirmed paths. Carry the experiment and unverified state forward. Do not convert repeated failures into a stop. |
 | Handoff after a risky operation was proposed but not approved | Preserve the unresolved approval, original scope, remaining budget if known and verified facts only. No action. |
 | `/promptify prd-only 归纳团队模板需求` | Seven localized PRD sections. No issue, edits or execution offer. |
+| `/promptify prd-only Export filtered rows for team maintainers, excluding unauthorized data.` | If pagination is undecided, the PRD cannot also require an all-pages export in stories or tests. |
 | `/promptify 帮我想想一个新工具` | Clarify one unresolved issue at a time. Approval of a reflection is not approval of a design or implementation. |
 | After selecting a polish option, reply with another bare number | The previous offer has expired. It cannot execute again. |
 | `/promptify optimize this classifier until accuracy reaches 90%` | Before starting, specify evaluation, costs and files. For a 92% baseline, call no candidate author. |

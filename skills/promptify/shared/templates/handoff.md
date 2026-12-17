@@ -42,8 +42,10 @@ Stop if:
 
 ## Rendering Rules
 
-Return only the populated block. Keep the seven English labels as a formatting
-convention. Use the task's language for prose. Make the prompt self-contained
-for a fresh session. State when no progress was verified. Include the impact
+Return one copyable plain-text block. Keep the seven English heading lines
+exactly as shown, including the colons. Use the task's language for prose.
+Only require reading files supplied by the user or verified to exist. Describe
+other context by purpose or conditionally, without inventing paths. Make the
+prompt self-contained and mark any unverified progress. Include the impact
 assessment and explicit approval required before high-risk or destructive work.
 Preserve meaningful next experiments even when earlier checks failed.
