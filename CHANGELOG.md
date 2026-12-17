@@ -6,6 +6,24 @@ Promptify uses this file as the canonical version record. Versions follow SemVer
 - MINOR: new templates, modes, or notable workflow behavior.
 - MAJOR: breaking layout or behavior changes.
 
+## Unreleased
+
+### Changed
+
+- Load only the selected mode's rules. Use a separate Acceptance block for complex, multi-criterion, long-running or risky briefs.
+- Share completion and authorization rules across execution, goal prompts and handoffs. Retain the user's scope and require evidence for every completed criterion.
+- Use Claude Code for supported examples and behavioral testing. Prototype briefs follow the project's design and stack.
+
+### Fixed
+
+- Stop Evolve at a qualifying baseline, handle interrupted generation and scoring, and replay validated checkpoints within the agreed budget.
+- Separate read-only candidate authors from scoring, and check for changes to protected inputs.
+- Show findings directly in both README review examples.
+
+### Added
+
+- Repository-only PR checks for skill structure, template inventories, specialized output labels and simulated Evolve runs. Document Claude Code behavior checks and release evaluation separately.
+
 ## 0.9.0 - 2026-12-14
 
 ### Added

@@ -1,45 +1,38 @@
 ---
 name: promptify
-description: Generate a task brief before execution, restate the user's goal and problem with an option to run the confirmed request, or polish a request into three concise alternatives with a default recommendation and an option to run the chosen version.
+description: Turn short development requests into verifiable briefs before execution. Use for Promptify requests, intent checks, prompt rewrites, brainstorming, review, plans, PRDs, and drafting goal or handoff prompts.
 ---
 
 # Promptify
 
-Use this skill when the user gives a short development intent (bug, feature, prototype, data analysis, iterative optimization (evolve), refactor, test, review, docs, plan, PRD, debug, handoff, brainstorm (turning a vague idea into an agreed design), or goal prompt) and you need to convert it into a structured brief or product requirement document before any code edits. Requests to start, continue, or manage a host-native Goal are not goal prompt generation requests.
+Resolve `shared/` from this skill directory and routed templates from
+`shared/templates/`. Read `shared/task-routing.md` and `shared/safety.md` first.
+Select the requested output before inspecting the project. Read only the
+sources for that path. An explicit request for a brief about a task uses the
+compact path even if the task itself would normally have a different output.
 
-Use `$promptify 复述` or `$promptify restate` to check your understanding of the current or preceding request and offer direct execution. Also use this skill when the user asks to turn a plain-language request into a more actionable prompt or to polish an existing prompt while preserving its meaning.
+- **Restate or polish** — follow `shared/restate.md` or `shared/polish.md`,
+  including pending replies. Use only the conversation and supplied material
+  until the user chooses execution.
+- **Brainstorm** — follow `shared/context-discovery.md` and `shared/brainstorm.md`.
+  Use its consensus loop and design gate. Offer the next step after design
+  approval. Probe approval covers only that probe.
+- **Goal or handoff** — use `shared/completion.md` and the selected template.
+  Draft a goal from the conversation by default. For handoff, verify progress.
+  Use `shared/context-discovery.md` for permitted reads. Return one paste-ready
+  prompt and stop. Leave native Goal controls to Claude Code.
+- **Review, plan or PRD** — use `shared/context-discovery.md` and the matching
+  template. Deliver findings first, a staged plan, or a PRD respectively.
+  Keep project actions read-only and stop after the requested output.
+- **Compact brief** — use `shared/brief-standard.md`, `shared/context-discovery.md`
+  and the one routed template. For evolve also use `shared/evolution-loop.md`.
+  Show the brief, then ask whether to execute. In prompt-only, end at the brief.
 
-## Shared Sources
+On confirmed execution use `shared/completion.md` and recheck safety for the
+actual scope. Honor the selected task's stopping point. For evolve, load
+`shared/evolution-loop.md` even after a restate or polish selection. Obtain
+consent to the specific cost and files. For high-risk actions, analyze impact
+and get separate explicit approval first.
 
-Read these files relative to this skill directory:
-
-- `shared/brief-standard.md`
-- `shared/glossary.md`
-- `shared/principles.md`
-- `shared/task-routing.md`
-- `shared/safety.md`
-- `shared/context-discovery.md`
-- `shared/evolution-loop.md`
-- `shared/brainstorm.md`
-- `shared/restate.md`
-- `shared/polish.md`
-- `shared/template-authoring.md`
-- `shared/templates/*.md`
-
-## Workflow
-
-1. Load `shared/task-routing.md` and `shared/safety.md`. Select the mode and task type before exploring the user's project. Identify high-risk signals and leave native Goal lifecycle requests to the host.
-2. Follow `shared/restate.md` for reflections, corrections, and the choice to execute the confirmed request directly or polish it when requested. Handle polish requests and replies to pending polish choices through `shared/polish.md`. Each flow defines its own stopping point.
-3. For the remaining modes, load `shared/context-discovery.md`, `shared/brief-standard.md`, `shared/principles.md`, and `shared/glossary.md`. Follow the selected mode's discovery boundary. For brainstorm, run the consensus loop and design gate in `shared/brainstorm.md` before selecting a template.
-4. Produce the selected mode's output and follow its stopping point in `shared/brief-standard.md`. Use the matching template from `shared/templates/` where applicable. For a compact brief, use the localized core blocks and apply the four principles. Add assumptions and a safety gate when the brief calls for them.
-5. In the default prompt-first flow, show the brief before asking whether to execute. For any execution handoff, wait for the applicable confirmation and apply `shared/safety.md`. High-risk execution enters analysis-first and requires explicit confirmation before edits.
-
-## Rules
-
-- Honor project instructions such as `AGENTS.md`, project memory, repository conventions, existing code style, and relevant test commands.
-- Preserve unrelated user changes.
-- Use terminology from `shared/glossary.md` consistently in generated briefs and maintenance work.
-- Every generated brief must reflect the four principles in `shared/principles.md`: think before coding, simplicity first, surgical changes, and goal-driven verification.
-- Generate the brief in the user's input language; keep technical identifiers, commands, paths, package names, and framework names in their original form.
-- Do not perform destructive edits without explicit confirmation.
-- After execution, report changed files, behavior changes, verification results, risks, and follow-ups.
+Use the user's language for prose unless asked otherwise. Preserve identifiers,
+commands and paths. Follow project instructions and protect unrelated work.

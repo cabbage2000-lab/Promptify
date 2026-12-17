@@ -1,52 +1,41 @@
 # Goal Prompt Template
 
-Use this when the user asks to draft a goal prompt for long-running work. Promptify generates the contract; the user submits it separately to their executor. Native `/goal` availability and behavior depend on that host, not this template.
-
 ## Brief
 
 目标：
-把用户的长期任务意图转换为目标明确、可验证的长期目标提示词，供用户另行提交给执行者。
+把长期任务整理成一份可单独提交给执行者的目标提示词，范围限定为一个可验收的目标。
 
 模式：
-goal；只生成目标提示词并停止，不启动宿主 Goal 或进入执行。
+goal。只生成一个目标提示词，随后停止。不激活原生 Goal，不执行或询问是否执行。
 
 上下文：
-按 `shared/context-discovery.md` 做最小必要发现；只在宿主明确允许 prompt 生成阶段进行只读发现时读取上下文。
+按 `shared/context-discovery.md` 遵守 prompt-only 的读取边界。默认仅使用请求和对话。
 
 要求：
-只输出下方 Goal Prompt 块，不输出本 Brief 包装。目标、范围、约束、验收和停止条件必须具体。不要编辑文件、运行执行命令、启动宿主 Goal 或询问是否进入执行。高风险或破坏性任务必须写入停止并确认的条件。
+将 `shared/completion.md` 的完成和停止规则写入提示词。保留用户给定的全部约束、时间或用量限制。涉及高风险操作时加入影响分析和单独确认要求。
 
 ## Goal Prompt
 
-/goal <用一句话描述一个持久目标，并写明可验证的停止条件>
+/goal <一句话说明持久目标及可验证的完成条件>
 
 Scope:
-- <列出允许触碰的目录、文件、模块、计划或 issue>
-- <列出明确不要触碰的范围>
+- <明确允许涉及的范围、排除项和已知的起始上下文>
 
 Constraints:
-- <硬性约束 1，包含代码风格、安全、依赖、兼容性或迁移边界>
-- 按 checkpoint 推进；每轮对照验收标准分析验证结果，根据证据选择下一项最有希望缩小差距的行动，简短记录改动、证据和选择理由，避免没有新信息的重复尝试。
-- <硬性约束 3，要求保护无关用户改动>
-- 可通过范围内的阅读、实验或测试消除的不确定性，先调查；涉及目标、验收标准或授权的关键歧义，且无法从现有上下文消除时，再询问用户。
+- <用户约束、须保护的行为与无关改动、明确给出的预算>
+- <每轮依据证据选择下一步，先调查可在范围内消除的不确定性>
 
 Done when:
-以下条件全部满足且约束未被违反，才可报告完成：
-1. <可验证产物或行为 1，引用具体文件、命令、测试、截图或日志>
-2. <可验证产物或行为 2，说明通过标准>
-3. <最终汇报包含改动、验证、风险和剩余事项>
+1. <逐项列出可观察的结果、通过标准和对应检查>
+2. <所有验收项已验证且未违反约束，汇报真实证据、改动和剩余风险>
 
 Stop if:
-- <需要范围外改动、高风险或破坏性操作等新增授权，或必须由用户决定目标、验收标准等关键事项时，说明影响并等待确认>
-- 约束内已无可行下一步，或缺少必须由外部提供的信息、资源或权限：说明尝试、证据、阻塞点和解除阻塞所需的输入。连续验证失败本身不是停止理由。
-- 停止时区分已验证完成项、未完成项和停止原因；部分完成、阻塞或预算耗尽都不等于目标完成。
+- <根据共享规则写明需要用户决策或授权、预算耗尽、缺少必要输入和无可行路径的情形，以及如何报告部分进展>
 
 ## Rendering Rules
 
-- Match the natural language of the user's task, but keep `/goal`, `Scope`, `Constraints`, `Done when`, and `Stop if` in English as Promptify's output convention, not a required host schema or a guarantee of command support.
-- Generate exactly one `/goal` block.
-- Keep the objective durable and bounded: bigger than one prompt, smaller than an open-ended backlog.
-- Include concrete context to read first when known, such as `PLAN.md`, `README.md`, failing tests, issue links, or target modules.
-- Include validation commands when the project exposes them.
-- Preserve user-specified time or token limits under `Constraints`, with a corresponding `Stop if` condition to stop and report progress when reached; do not invent limits or imply that generating the prompt configures or measures a host budget.
-- Include an explicit stop condition before destructive, high-risk, or scope-expanding edits.
+Return just the populated block. Keep `/goal`, `Scope`, `Constraints`, `Done when`
+and `Stop if` in English as a formatting convention. Use the user's language
+elsewhere. Replace placeholders with task details. Include known checks and a
+stop condition for any explicit limit. Generating text provides no persistence,
+automatic continuation or budget accounting. Host support for `/goal` varies.

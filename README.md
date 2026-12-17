@@ -2,90 +2,52 @@
 
 [简体中文](README.zh-CN.md)
 
-Promptify is a Claude Code skill that turns brief developer intent into a structured, context-aware task brief, then lets the user decide whether to enter execution.
+Promptify is a Claude Code skill. Describe a problem with `/promptify` to get a task brief with scope and checks before deciding whether to execute.
 
-## Why It Exists
+```text
+/promptify Fix double-clicking Save creating two records
+```
 
-When a short intent such as "fix the login failure message" is handed directly to an agent, common failures include unclear scope, incorrect context, missing test expectations, or high-risk edits starting too early. Promptify generates a compact brief before execution, making the goal, mode, context, requirements, and safety gate explicit.
+```text
+Goal:
+One double-click creates one record. Preserve normal single-click behavior.
 
-Promptify is not an auto-executor or installer. Its core value is giving the user and agent the same task contract before work begins.
+Mode:
+Show the brief and wait for confirmation.
 
-## What It Is
+Context:
+Check the Save handler, request processing and existing tests.
 
-- A Claude Code skill package: `skills/promptify/SKILL.md`.
-- A set of shared Markdown rules and templates: `skills/promptify/shared/`.
-- A polish mode for turning existing prompts into three concise natural-language alternatives with one default recommendation.
-- Coverage for common development tasks: bugfix, feature, prototyping, data analysis, evolve (iterative optimization), refactor, test, review, docs, planning, PRD, handoff (session continuation), brainstorm (turning a vague idea into an agreed design), and long-running goal prompts.
+Requirements:
+Compare record counts before and after the fix with the same input.
+Exercise single and double clicks. Limit the change to the duplicate
+submission. Report actual results and any unverified paths.
+```
 
-## When To Use Promptify
+**Should I proceed with this brief?**
 
-Promptify is most useful when the task intent is short but the project context is complex. It is especially useful for work involving permissions, authentication, security, migrations, deletion, production risk, or other high-risk changes, and for tasks that need explicit modes such as `review-only`, `plan-only`, or `prd-only`.
+## When to use it
 
-It also fits teams that want a consistent agent intake format, or users who want a confirmable task contract before Claude Code executes. Promptify turns a short intent into a brief with a goal, mode, context, requirements, and any needed safety gate so the user and agent align before editing.
+Use Promptify when a short request involves a complex project, when scope is easy to misunderstand, or when you want to agree on verification up front. Simple edits with clear instructions can go directly to Claude Code.
 
-Promptify is less useful for tiny mechanical edits, tasks where the user has already written a complete implementation plan, situations where Claude Code should immediately enter a debugging loop, or requests that need new tool or platform capabilities.
-
-Promptify relates to Claude Code as a front-door navigator relates to an execution engine: Promptify reduces misunderstanding, controls scope, and improves verifiability; Claude Code reads code, edits files, runs tests, and debugs. The trade-off is an extra workflow step, and Promptify does not improve Claude Code's underlying execution capability.
+A compact brief has Goal, Mode, Context and Requirements. Material assumptions appear separately. Complex, multi-criterion, long-running and high-risk briefs include Acceptance. High-risk actions also have a Safety Gate. Each check connects an expected outcome to a way to observe it. Actual results come after execution.
 
 ## Behavior
 
-- Classifies short intent and routes it to the right template via `skills/promptify/shared/task-routing.md`.
-- Uses the selected mode to determine what project context to inspect and which output to produce.
-- Matches the brief language to the user's input: Chinese input produces Chinese, English input produces English; technical identifiers, commands, and paths stay unchanged.
-- Requires analysis-first and explicit confirmation before high-risk edits. Output-only modes record applicable risks in their deliverable.
-- The default flow shows the brief first and asks whether to execute. Users can explicitly request `restate`, `polish`, `prompt-only`, `review-only`, `plan-only`, `prd-only`, `brainstorm`, or `goal` mode.
+| Input | Deliverable and stopping point |
+|---|---|
+| `/promptify <task>` | Inspect relevant context read-only, show the brief and wait for consent |
+| `/promptify prompt-only <task>` | Use the request and conversation by default, return the brief and stop |
+| `/promptify restate <request>` | Reflect intent, allow corrections or explicit execution |
+| `/promptify polish <source>` | Offer three standalone rewrites and an optional choice to execute |
+| `/promptify review-only <scope>` | Read-only review, findings first |
+| `/promptify plan-only <task>` | Staged plan with risks and verification |
+| `/promptify prd-only <idea>` | PRD only, no external publication |
+| `/promptify brainstorm <idea>` | Align on intent, then seek design approval at the appropriate scale |
+| `/promptify goal <task>` | One draft goal prompt |
+| `/promptify handoff` | Verify progress and return a continuation prompt for a fresh session |
 
-## Repository Layout
-
-```text
-promptify/
-  README.md
-  README.zh-CN.md
-  AGENTS.md
-  CLAUDE.md
-  docs/
-    adr/
-      0001-markdown-first-single-entry.md
-    out-of-scope/
-      codex-adapter.md
-      multi-skill-split.md
-      npm-cli-and-installer.md
-      web-ui-or-hosted-service.md
-  skills/
-    promptify/
-      SKILL.md
-      shared/
-        brainstorm.md
-        brief-standard.md
-        context-discovery.md
-        evolution-loop.md
-        glossary.md
-        polish.md
-        principles.md
-        restate.md
-        safety.md
-        template-authoring.md
-        task-routing.md
-        test-plan.md
-        templates/
-          brainstorm.md
-          bugfix.md
-          data-analysis.md
-          docs.md
-          evolve.md
-          feature.md
-          goal.md
-          handoff.md
-          plan.md
-          prd.md
-          prototype.md
-          refactor.md
-          review.md
-          task.md
-          test.md
-```
-
-`skills/promptify/SKILL.md` references resources in its sibling `shared/` directory. Keep `shared/` under `skills/promptify/` so the resources are included when `skills/promptify` is installed as a Claude Code skill.
+Output follows the language of the request and preserves commands, paths and identifiers. Pass modes as arguments to the single `/promptify` command. A colon is optional.
 
 ## Installation
 
@@ -120,7 +82,7 @@ Start Claude Code in your working project and invoke the skill with `/promptify 
 promptify: review the current changes
 promptify: turn the current discussion into a PRD
 promptify: implementation plan for team template overrides
-promptify: brainstorm how to do review assignment; the idea is still fuzzy
+promptify: brainstorm how to assign reviews. The idea is still fuzzy
 /promptify goal: Draft a goal prompt to document Promptify installation and verify both installation paths
 ```
 
@@ -128,11 +90,9 @@ The default flow shows a compact brief before asking whether to execute. Prompt-
 
 ## Examples
 
-### Restate a request in Codex
+### Restate a request
 
-For local use, link `~/.codex/skills/promptify` to the repository's `skills/promptify/` directory. The skill and its shared rules then stay in sync with the source.
-
-`$promptify restate: I want to understand why sales fell this week. First I want to see which products fell the most.`
+`/promptify restate: I want to understand why sales fell this week. First I want to see which products fell the most.`
 
 > You want to understand this week's sales decline. Your immediate question is which products saw the biggest drops.
 >
@@ -140,7 +100,7 @@ For local use, link `~/.codex/skills/promptify` to the repository's `skills/prom
 
 Reply “Make that last week” to get a revised reflection and another chance to run it. “Confirm and run” starts the corrected task directly, skipping polish and the task brief. A simple “yes” only confirms understanding. High-risk changes still require an impact analysis and separate approval.
 
-Use `$promptify restate what you think I want` to check an earlier request. Add “restate only” to skip the offer. To get three prompt options after confirmation, ask “Restate my request first, then polish it once I confirm.”
+Use `/promptify restate what you think I want` to check an earlier request. Add “restate only” to skip the offer. To get three options after confirmation, ask “Restate my request first, then polish it once I confirm.”
 
 ### Prompt Polish
 
@@ -158,199 +118,66 @@ You can also ask “Polish this prompt” in natural language and describe the t
 
 Include “show rewrites only” in your request to get the three options on their own. For a high-risk task, Promptify assesses the impact after you select a version and asks for explicit confirmation before making changes.
 
-### Quick Inputs
-
-```text
-promptify: fix the login failure message
-promptify: add CSV export
-promptify: refactor order status calculation without behavior changes
-promptify: add tests for payment callbacks
-promptify: review the current branch, focusing on security and regression risk
-promptify prompt-only: turn "optimize settings page load speed" into a brief; do not execute
-promptify plan-only: plan the migration from REST to GraphQL
-promptify prd-only: turn "team template overrides" into a PRD
-promptify: delete the old permission table and migration scripts
-promptify goal: draft a goal prompt for docs/plans/cache-cleanup.md
-promptify handoff: continue this work in a new session
-promptify: brainstorm the review assignment approach
-```
-
-### Bugfix
-
-Input:
-
-```text
-promptify: fix the login failure message
-```
-
-Example output:
-
-```text
-Goal:
-Fix the user-visible message shown when login fails, while preserving the existing login flow and error handling style.
-
-Mode:
-Generate the brief first and ask whether to enter execution.
-
-Context:
-Inspect the login entry point, error handling, existing tests, and login-related docs first.
-
-Requirements:
-Locate the source of the failed-login message and make the smallest scoped fix without changing the authentication flow. Add or update relevant tests, run the targeted verification command, and report changed files, behavior changes, verification results, risks, and follow-ups.
-```
-
 ### Feature
 
-Input:
-
-```text
-promptify: add CSV export
-```
-
-Example output:
+`/promptify prompt-only Add CSV export for filtered results, excluding rows the user cannot access`
 
 ```text
 Goal:
-Add CSV export support for the existing list or report, following the current product interaction and permission boundaries.
+Export only rows that match the filter and are visible to the current user.
 
 Mode:
-Generate a feature brief first, then execute after user confirmation.
+Prompt-only. Return the brief.
 
 Context:
-Inspect the relevant list view, data query layer, permission checks, existing export behavior, and test coverage first.
+At execution, inspect the list query, access checks and existing exports.
 
 Requirements:
-Clarify exported fields, filters, file naming, and empty-state behavior. Reuse existing data and permission logic, avoid adding a separate export service, add targeted tests, and report verification commands, behavior changes, and remaining risks.
+Reuse the list's filtering and access rules. Preserve the current display.
+Report test inputs, observed output and any unverified boundaries.
+
+Acceptance:
+- With A and B visible, filter to A. Only A appears in the CSV data rows.
+- Add C, a matching row the user cannot access. The export still contains only A.
 ```
 
 ### Prototype (UI)
 
-Input:
+`/promptify Sketch a few layouts for the settings page`
 
-```text
-promptify: sketch a few layouts for the settings page
-```
-
-Example output:
-
-```text
-Goal:
-Use a throwaway UI prototype to explore what the settings page should look like — render several structurally different layout variations on the existing settings route, switchable for side-by-side comparison, then fold the winner into the real page and delete the rest.
-
-Assumptions:
-Treated as a UI prototype (appearance only). If the question is actually about logic or state, the executor should ask one clarifying question first.
-
-Mode:
-Generate the brief first and ask whether to enter execution.
-
-Context:
-Detect and reuse the project's existing stack first, including its router, component library, and styling system. Locate the settings page and the data it can use. For a new project, use the stack the user chooses. If it has no established stack and the user leaves the choice open, use Next.js/React + TypeScript + Tailwind CSS + shadcn/ui. Prefer React Hooks, with Zustand for complex state and React Query for server state. Use MSW + Faker.js with fixed seed data for mocks, and Recharts for charts or ECharts for complex visualization.
-
-Requirements:
-Build 3 structurally different variants (different layout, hierarchy, and primary affordance — not just colors), named VariantA/VariantB/VariantC and switchable on one route via ?variant= with a floating switcher (arrow keys, URL-updating, hidden in production). Keep it throwaway: no persistence, no real mutations, no tests. Report the access URL and ?variant= keys, the winning variant, and the delete-or-absorb recommendation.
-```
+Identify the visual decision, then use existing components and design conventions. After confirmation, open each variant with consistent sample data and check the target viewports, focus and key interactions. Report access instructions and tradeoffs. Isolate prototypes from real writes and persistence.
 
 ### Data analysis
 
-Input:
+`/promptify Analyze last week's retention`
 
-```text
-promptify: analyze last week's retention data
-```
-
-Example output:
-
-```text
-Goal:
-Answer a verifiable analytical question about last week's retention with concrete numbers, stating which data and metric definitions decide the result — not a vague descriptive overview.
-
-Assumptions:
-Make data assumptions explicit first — time range, grain (what one row represents), metric definitions (how "active" and "retained" are computed), dedup and filtering rules, and whether test or internal traffic is included.
-
-Mode:
-Generate the brief first and ask whether to enter execution.
-
-Context:
-Understand the data before computing — data sources and access, schema and column meaning, sample rows and row-count magnitude, null rates and distributions, time coverage, and existing metric definitions or queries — reusing the project's existing analysis stack.
-
-Requirements:
-Keep the analysis reproducible (saved query or script) and run data-integrity self-checks (row magnitude, null rates, double-counting, join cardinality, time coverage); relax only for obviously one-off explorations and say what was relaxed. Do not over-interpret: state sample size, separate correlation from causation, and note caveats. Report the conclusion and key numbers, the data and metric definitions used, how to reproduce, the integrity checks done, and remaining limitations.
-```
+State assumptions about the time window, unit of analysis and retention definition. Check deduplication, join cardinality and time coverage. Include reproducible steps or queries, sample sizes and limitations. Keep sensitive data within the authorized scope.
 
 ### Evolve
 
-Input:
+`/promptify Optimize this classification prompt to 90% accuracy`
 
-```text
-promptify: optimize this classifier prompt until accuracy reaches 90%
-```
+Agree on a scoring command or fixed rubric, cost, budget and files before starting. The default limit is three candidate generations. If the untouched original scores 92% at gen 0, report success without generating a candidate.
 
-Example output:
+Execution creates two read-only candidate authors, `evolve-meta.md` and `evolve-feedback.md`, in the target project's `.claude/agents/`. A script in `.claude/workflows/` coordinates the run when Workflow is available. Otherwise the main session runs the steps in order. A separate evaluator records candidate copies and evidence in `evolve-runs/run_<id>/` and keeps scoring inputs fixed.
 
-```text
-Goal:
-Evolve prompts/classifier.md generation by generation until the evaluation contract reports accuracy >= 0.90 on the labeled sample set, or the generation budget (3) is exhausted — delivering the best generation, the full score curve, and rerun instructions, not a one-shot rewrite.
-
-Assumptions:
-Evaluation contract: run the project's scoring script on each candidate and read accuracy from its JSON output; the untouched prompt is scored first as the gen 0 baseline. Stop on target reached, budget exhausted, or 2 consecutive generations without improvement. Adjust the budget here if needed.
-
-Mode:
-Show the brief first and ask the user to confirm the multi-generation cost. Both execution paths create .claude/agents/evolve-meta.md and .claude/agents/evolve-feedback.md. If Workflow is available, create a loop script under .claude/workflows/. Otherwise run the same loop sequentially from the main session.
-
-Context:
-The artifact to evolve and its current content, the existing scoring command and labeled data, runtime requirements, and the orchestration contract in shared/evolution-loop.md.
-
-Requirements:
-Follow shared/evolution-loop.md. Record the evaluation contract and gen 0 baseline in history.md. Evolve-meta writes generation 1. Score each candidate into score.json and append the result to history.md. Evolve-feedback uses that history to write improvement.md and the next candidate. Work on copies under evolve-runs/run_<id>/. Report the score curve, best generation and its diff, per-generation improvements, and the run directory. Give the Workflow script and arguments when used, or the recorded checkpoint to resume from the main session. Obtain explicit confirmation before writing the best candidate back to prompts/classifier.md.
-```
+Stop on reaching the target, spending the budget or seeing two generations without improvement over the best score. Resume an interrupted run from a validated checkpoint. Report verified scores, the best generation, its diff and resume instructions. Replacing the original requires separate consent.
 
 ### Refactor
 
-Input:
+`/promptify Refactor order status calculation and preserve behavior`
 
-```text
-promptify: refactor order status calculation without behavior changes
-```
-
-Example output:
-
-```text
-Goal:
-Refactor order status calculation to reduce complexity while preserving existing external behavior and data results.
-
-Mode:
-Generate a refactor brief first, then execute after confirmation.
-
-Context:
-Inspect order status entry points, callers, edge cases, existing tests, and historical docs first.
-
-Requirements:
-Lock down current behavior and test baseline before making small structural changes. Do not change status enums, API responses, or database structure. Add missing edge-case tests, and report refactor scope, verification results, and compatibility risks.
-```
+Compare states, return values and side effects before and after the change with the same normal and boundary inputs. Identify unverified paths.
 
 ### Review
 
-Input:
+`/promptify review-only Review the CSV export change`
 
-```text
-promptify: review the current branch, focusing on security and regression risk
-```
+A fictional example shows how a review leads with the finding.
 
-Example output:
-
-```text
-Goal:
-Review the current branch changes, prioritizing security, permission, data consistency, and regression risks.
-
-Mode:
-review-only; output review findings only and do not edit files.
-
-Context:
-Inspect git diff, related tests, permission boundaries, external input handling, and high-risk modules first.
-
-Requirements:
-List findings by severity with file locations, impact, and actionable fixes. If no clear issue is found, state residual risk and recommended additional verification.
-```
+> **High risk**　`src/export.ts:42` omits the list's visibility filter. An account limited to A could export B. Reuse the list's access conditions and add a regression test with these two rows.
+>
+> **Verification gap**　This follows from reading the query. The export has yet to be exercised.
 
 ### PRD
 
@@ -387,105 +214,97 @@ PRD mode stops after generating the document and does not automatically enter im
 
 ### High-Risk Task
 
-Input:
-
-```text
-promptify: delete the old permission table and migration scripts
-```
-
-Example output:
+`/promptify Delete the obsolete permissions table and migration scripts`
 
 ```text
 Goal:
-Evaluate the deletion request for the old permission table and migration scripts, confirming impact radius and rollback path.
+Assess and remove obsolete artifacts while preserving effective permissions.
 
 Mode:
-analysis-first; this involves deletion, permission, and migration, so any destructive edits require explicit confirmation.
+Show the brief. Enter analysis-first after confirmation.
 
 Context:
-Inspect database migration history, permission callers, deployment flow, backup strategy, and test coverage first.
+Inspect migration history, callers, deployment order and backup availability.
 
 Requirements:
-First produce an impact analysis, dependency list, verification plan, and rollback plan. Do not delete files, modify migrations, or remove permission paths without explicit user confirmation.
+Limit removal to the agreed objects. Document dependencies, impact, checks
+and recovery steps.
+
+Acceptance:
+- Check active permission paths for dependencies on the old table and scripts.
+- Compare access decisions in an isolated environment before and after the
+  change. Record the recovery rehearsal and any unverified paths.
+
+Safety Gate:
+Consent to analyze leaves deletion pending. Explain the objects, risks and
+recovery options, then wait for explicit deletion approval.
 ```
 
 ### Goal Prompt
 
-Use `promptify goal <task>` to generate a goal prompt; a colon may separate the task, as in `promptify goal: <task>`. Goal mode prepares a long-running task contract. It does not start a native Goal, persist execution state, schedule continuation, or manage budgets.
-
-Submit the result separately to your executor. Native `/goal` availability and lifecycle behavior depend on the host. The prefix and English section labels below are Promptify's formatting convention, not a host schema or a claim of universal command support.
-
-Input:
+`/promptify goal: Draft a goal prompt to fix duplicate saves and preserve single clicks`
 
 ```text
-promptify goal: draft a goal prompt for docs/plans/cache-cleanup.md
-```
-
-Example output:
-
-```text
-/goal Complete the cache cleanup in docs/plans/cache-cleanup.md, with every in-scope acceptance criterion backed by validation evidence.
+/goal Fix duplicate saves so a single click and a double-click each create one record.
 
 Scope:
-- Read docs/plans/cache-cleanup.md first; limit changes to its cache modules and related tests.
-- Leave unrelated refactors and production configuration outside the task.
+- Locate the Save handler and tests. Limit changes to this logic and regression cases.
 
 Constraints:
-- Preserve existing public behavior and unrelated user changes.
-- Work in checkpoints; compare validation results with acceptance criteria and use the evidence to choose the next action most likely to close the gap. Record changes, evidence, and the rationale; avoid retries that add no information.
-- Investigate technical uncertainty through in-scope reading, experiments, or tests first. Ask the user when material ambiguity about the objective, acceptance criteria, or authorization cannot be resolved from existing context.
+- Preserve single clicks and unrelated work. Investigate in-scope uncertainty
+  and use evidence to choose the next step. Continue after repeated failures
+  if a useful new experiment remains.
 
 Done when:
-Report completion only when all conditions below are met and constraints remain intact:
-1. Every in-scope acceptance criterion in the plan has a corresponding result and evidence.
-2. Run the cache tests and required checks documented in the plan or repository; record their exact commands and passing results.
-3. Report changed files, validation evidence, risks, and remaining items.
+1. Reproduce the duplicate, then repeat the same input after the fix.
+   A double-click now creates one record.
+2. A single click still creates one record. All constraints hold. Report
+   changes, checks, actual results and residual risks.
 
 Stop if:
-- In-scope investigation still leaves a required plan, verification basis, or key decision missing and only the user or an external source can supply it; report the missing input and its impact.
-- A destructive operation, production change, or scope expansion is needed; explain the action and obtain explicit confirmation first.
-- No viable next step remains under the constraints; report attempts, evidence, and what would unblock progress. Repeated validation failures alone are not a reason to stop.
-- When stopping, distinguish verified completed items, unfinished items, and the stopping reason. Partial progress, blockers, or budget exhaustion do not mean the objective is complete.
+- A decision, change to acceptance, wider scope or risky operation requires
+  authorization. Explain impact and wait for explicit approval.
+- An external resource is missing or no feasible path remains. Report
+  evidence, unfinished tasks and what would unblock them.
 ```
 
-"Keep going" or "until the tests pass" alone does not select goal mode. Requests to start or manage a native Goal belong to the host. If your objective, scope, and verification are already clear, you can use the host directly; Promptify adds a consistent drafting format, not execution capability.
+Submit the draft separately. The `/goal` prefix and English labels are output conventions. Promptify does not activate or manage a host Goal, persist execution state or measure budgets. Explicit limits carry over with a stop condition. “Until tests pass” alone does not request a draft.
 
 ### Handoff
 
-Input:
+`/promptify handoff`
+
+This example assumes the session verified a change and an outstanding test failure.
 
 ```text
-promptify handoff: continue this work in a new session
-```
-
-Example output (paste the block below into a fresh session):
-
-```text
-Continue this work from the previous session. Finish the login-failure message fix so the targeted test passes.
+Continue the duplicate-save fix. Single and double clicks should each create one record.
 
 Context to read first:
-- Read src/auth/login.ts, tests/auth/login.test.ts, and CLAUDE.md.
-- Run `git status` and `git diff` to confirm the current change set.
+- Run git status and git diff to verify the handler and test changes.
 
 Progress so far (do not redo):
-- Located the failing message in src/auth/login.ts and drafted a scoped fix.
-- Confirmed the existing login flow and error-handling style are untouched.
+- The Save handler changed. The single-click test passed.
 
 Where it stopped:
-- The fix is drafted but the targeted login test has not been run yet.
+- The double-click test still observes two records.
 
 Next:
-- Run the targeted login test; if it fails, adjust only the message handling.
+- Trace both requests to see if a second submission path exists.
 
 Constraints:
-- Do not change the authentication flow or error enums; keep edits surgical.
+- Limit changes to the affected logic and regression tests. Preserve
+  single-click behavior and unrelated work. Continue after failures if a
+  useful in-scope experiment remains.
 
 Done when:
-1. tests/auth/login.test.ts passes.
-2. Final report covers changed files, verification, risks, and follow-ups.
+1. Both checks create exactly one record and the original constraints hold.
+2. Report changes, actual verification results and risks.
 
 Stop if:
-- A destructive or scope-expanding change is required — stop and ask first.
+- Acceptance, scope or high-risk work needs a new decision. Explain impact
+  and wait for approval.
+- A necessary input is missing or no feasible path remains. Report attempts,
+  evidence and unfinished work.
 ```
 
 ### Brainstorm
@@ -493,7 +312,7 @@ Stop if:
 Input:
 
 ```text
-promptify: brainstorm how to do review assignment; the idea is still fuzzy
+promptify: brainstorm how to assign reviews. The idea is still fuzzy
 ```
 
 The skill asks one focused question at a time (purpose, audience, constraints, success criteria) and reflects its understanding back, separating what you said from its own assumptions. After classifying the scale tier, the output looks like:
@@ -536,28 +355,14 @@ No implementation happens before the design gate passes. Hidden complexity (such
 | Handoff (session continuation) | `skills/promptify/shared/templates/handoff.md` |
 | Brainstorm (idea to agreed design) | `skills/promptify/shared/templates/brainstorm.md` |
 
-## Safety Rules
+## Safety rules
 
-See `skills/promptify/shared/safety.md`. Before executing high-risk work such as deletion, migration, or changes to permissions or production settings, analyze the impact and obtain explicit confirmation.
+[Safety rules](skills/promptify/shared/safety.md) consider the actual operation. A payment review stays read-only. Changing payment logic, reading credentials, overwriting uncommitted work, sending sensitive data or deploying requires an impact assessment and explicit authorization. The host and environment control access. Prompt instructions cannot guarantee enforcement.
 
-## Project Boundaries
+## Project boundaries and verification
 
-Promptify's boundaries are recorded in `docs/adr/0001-markdown-first-single-entry.md`. Out-of-scope directions are recorded in `docs/out-of-scope/`, including npm CLI, Codex adapter, web UI / hosted service, and multi-skill splitting.
+Install just the Markdown in `skills/promptify/` with its `shared/` directory intact. Claude Code is the supported host and release verification target. Promptify has no npm CLI, installer, other host adapter, web UI, runtime service, database, cloud sync, telemetry or MCP indexer.
 
-When maintaining templates, refer to `skills/promptify/shared/glossary.md` and `skills/promptify/shared/template-authoring.md` to keep terminology, mode semantics, and safety gates consistent.
+Maintainers run `node --test tests/*.test.mjs` and `git diff --check HEAD` at the repository root. Node.js is only used for repository checks. Every PR runs `Promptify checks`. Verify routing, tool calls and actual outcomes separately using the [test plan](skills/promptify/shared/test-plan.md).
 
-## Version Maintenance
-
-Versions and changes are maintained in `CHANGELOG.md`. Version numbers follow SemVer: documentation or template touch-ups increment PATCH, new templates, modes, or notable workflow behavior increment MINOR, and breaking layout or behavior changes increment MAJOR.
-
-## Manual QA
-
-After changing the skill, templates, or docs, use the relevant checks and
-manual cases in the [Promptify test plan](skills/promptify/shared/test-plan.md).
-
-## Limitations
-
-- No npm CLI, installer, or automatic host registration.
-- Codex loads the same Markdown skill directly without a separate adapter.
-- No web UI, runtime or hosted service, database, cloud sync, telemetry, or MCP indexer.
-- Execution uses the permissions of the current session. The default flow asks for confirmation after the brief. In restate mode, “Confirm and run” starts the task directly.
+See the [glossary](skills/promptify/shared/glossary.md), [template guide](skills/promptify/shared/template-authoring.md), [architecture decisions](docs/adr/) and [out-of-scope directions](docs/out-of-scope/). Releases follow SemVer in [CHANGELOG.md](CHANGELOG.md).

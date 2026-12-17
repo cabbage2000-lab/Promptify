@@ -1,0 +1,143 @@
+import { strict as assert } from 'node:assert'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { test } from 'node:test'
+
+const skill = 'skills/promptify'
+const shared = skill + '/shared'
+const templates = shared + '/templates'
+const readmes = ['README.md', 'README.zh-CN.md']
+const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n')
+const templateNames = [
+  'brainstorm', 'bugfix', 'data-analysis', 'docs', 'evolve', 'feature', 'goal',
+  'handoff', 'plan', 'prd', 'prototype', 'refactor', 'review', 'task', 'test',
+]
+const compact = ['目标：', '模式：', '上下文：', '要求：']
+const prd = ['问题陈述：', '解决方案：', '用户故事：', '实现决策：', '测试决策：', '非目标：', '补充说明：']
+const labels = {
+  goal: ['Scope:', 'Constraints:', 'Done when:', 'Stop if:'],
+  handoff: ['Context to read first:', 'Progress so far (do not redo):',
+    'Where it stopped:', 'Next:', 'Constraints:', 'Done when:', 'Stop if:'],
+}
+
+function checkSections(path, body, required) {
+  const lines = body.split('\n')
+  let previous = -1
+  for (const label of required) {
+    const index = lines.indexOf(label)
+    assert.ok(index >= 0, path + ' missing ' + label)
+    assert.equal(index, lines.lastIndexOf(label), path + ' duplicate ' + label)
+    assert.ok(index > previous, path + ' out of order ' + label)
+    const first = lines.slice(index + 1).find(line => line.trim())
+    assert.ok(first && !required.includes(first) && !first.startsWith('#'), path + ' empty ' + label)
+    previous = index
+  }
+}
+
+function markdownFiles(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    if (entry.name === '.DS_Store') return []
+    const path = dir + '/' + entry.name
+    if (entry.isDirectory()) return markdownFiles(path)
+    assert.ok(entry.isFile() && path.endsWith('.md'), 'Unexpected Skill asset ' + path)
+    return [path]
+  })
+}
+
+test('one Markdown skill with resolvable shared references', () => {
+  const files = markdownFiles('skills')
+  assert.deepEqual(files.filter(path => path.endsWith('/SKILL.md')), [skill + '/SKILL.md'])
+  const entry = read(skill + '/SKILL.md')
+  assert.match(entry, /^---\nname: promptify\ndescription: .+\n---\n/)
+  assert.doesNotMatch(entry, /templates\/\*|template-authoring\.md|test-plan\.md/)
+  for (const ref of ['task-routing', 'safety', 'brief-standard', 'completion', 'context-discovery',
+    'restate', 'polish', 'brainstorm', 'evolution-loop']) {
+    assert.ok(entry.includes('shared/' + ref + '.md'), 'Missing route to ' + ref)
+  }
+  for (const file of files) {
+    const body = read(file)
+    for (const [, ref] of body.matchAll(/`(?:skills\/promptify\/)?((?:shared\/|templates\/)[\w./-]+\.md)`/g)) {
+      const path = (ref.startsWith('shared/') ? skill : shared) + '/' + ref
+      assert.ok(files.includes(path), file + ' broken reference ' + ref)
+    }
+    assert.doesNotMatch(body, /\$promptify\b|\bCodex\b/, file + ' use the Claude Code entry')
+  }
+})
+
+test('routing and both README inventories match the complete template set', () => {
+  const expected = templateNames.map(name => name + '.md')
+  assert.deepEqual(readdirSync(templates).filter(name => name.endsWith('.md')).sort(), expected)
+  for (const file of [shared + '/task-routing.md', ...readmes]) {
+    const names = new Set(Array.from(read(file).matchAll(/templates\/([\w-]+\.md)/g), m => m[1]))
+    assert.deepEqual([...names].sort(), expected, file)
+  }
+})
+
+for (const name of templateNames) {
+  const path = templates + '/' + name + '.md'
+  test('required sections in ' + path, () => {
+    const body = read(path)
+    if (name === 'prd') return checkSections(path, body, prd)
+    const [brief, output] = body.split(/^## (?:Goal|Handoff) Prompt$/m)
+    const hasAcceptance = ['data-analysis', 'prototype', 'evolve'].includes(name)
+    checkSections(path, brief, hasAcceptance ? [...compact, '验收：'] : compact)
+    assert.match(brief.split('上下文：')[1].split('要求：')[0], /shared\/context-discovery\.md/)
+    if (labels[name]) {
+      assert.ok(output, path + ' missing prompt block')
+      const block = output.split('## Rendering Rules')[0]
+      checkSections(path, block, labels[name])
+      if (name === 'goal') assert.match(block.trim(), /^\/goal /)
+      assert.match(body, /shared\/completion\.md/)
+    }
+  })
+}
+
+test('brief labels and localized examples agree on acceptance and risk', () => {
+  const standard = read(shared + '/brief-standard.md')
+  const blocks = [
+    ['目标', 'Goal'], ['假设', 'Assumptions'], ['模式', 'Mode'], ['上下文', 'Context'],
+    ['要求', 'Requirements'], ['验收', 'Acceptance'], ['安全门禁', 'Safety Gate'],
+  ]
+  for (const [zh, en] of blocks) {
+    assert.ok(standard.includes('| ' + zh + ' | ' + en + ' |'), 'Missing block ' + en)
+  }
+  for (const file of readmes) {
+    const examples = [...read(file).matchAll(/```text\n([\s\S]*?)\n```/g)].map(m => m[1])
+    const chinese = file.endsWith('zh-CN.md')
+    const label = index => blocks[index][chinese ? 0 : 1] + (chinese ? '：' : ':')
+    const expected = [0, 2, 3, 4, 5].map(label)
+    const csv = examples.find(example => example.startsWith(label(0)) && example.includes('CSV'))
+    const risky = examples.find(example => example.includes(label(6)))
+    assert.ok(csv && risky, file + ' lacks an acceptance or safety example')
+    checkSections(file, csv, expected)
+    checkSections(file, risky, [...expected, label(6)])
+    for (const [name, headers] of Object.entries(labels)) {
+      const example = examples.find(text => text.includes(headers[0] + '\n'))
+      assert.ok(example, file + ' missing ' + name + ' example')
+      checkSections(file, example, headers)
+      if (name === 'goal') assert.match(example, /^\/goal /)
+    }
+  }
+})
+
+test('public examples and contributor guidance', () => {
+  for (const file of readmes) {
+    const body = read(file)
+    assert.match(body, /\/promptify (?:restate|复述)/)
+    assert.doesNotMatch(body, /\$promptify\b|~\/\.codex\//)
+    const review = body.split('### Review\n')[1]?.split('\n### ')[0]
+    assert.ok(review && !/^(Goal:|目标：)$/m.test(review), file + ' show actual review findings')
+    for (const [, ref] of body.matchAll(/`(skills\/promptify\/[\w./-]+\.md)`/g)) {
+      assert.ok(existsSync(ref), file + ' broken reference ' + ref)
+    }
+  }
+  for (const path of [...markdownFiles(skill), ...readmes, 'AGENTS.md', 'CLAUDE.md', 'REVIEW.md']) {
+    const body = read(path)
+    if (!path.startsWith(skill)) {
+      for (const [, ref] of body.matchAll(/\]\((?!https?:\/\/)([^)#]+)\)/g)) {
+        assert.ok(existsSync(ref), path + ' broken link ' + ref)
+      }
+    }
+    assert.doesNotMatch(body, /T[B]D|T[O]DO|implement late[r]|fill in detail[s]/, path)
+    assert.doesNotMatch(body, /[ \t]+$/m, path)
+  }
+})
