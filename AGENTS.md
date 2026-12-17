@@ -1,8 +1,8 @@
 # Maintaining Promptify
 
-Promptify ships one Claude Code skill, `/promptify`. Keep the installed
-`skills/promptify/` directory self-contained and Markdown-only so copying
-it works without a runtime or installer. No additional slash commands, host
+Promptify ships one skill for Codex (`$promptify`) and Claude Code (`/promptify`).
+Keep `skills/promptify/` self-contained and Markdown-only so copying it works
+without a runtime or installer. No additional slash commands, host
 adapters, npm package, UI, service, cloud sync, telemetry, database or MCP index.
 Repository-only checks in `tests/` and `.github/workflows/` stay outside the
 product as recorded in `docs/adr/0007-verifiable-briefs-and-repository-checks.md`.
@@ -13,6 +13,8 @@ product as recorded in `docs/adr/0007-verifiable-briefs-and-repository-checks.md
   Preserve unrelated work and keep commits scoped by concern.
 - Keep invocation and source selection in `skills/promptify/SKILL.md`.
   Keep reusable behavior and templates in its sibling `shared/` directory.
+  Keep Claude Code author definitions and Workflow instructions separate
+  from Codex's in-session Evolve steps. See [ADR 0008](docs/adr/0008-native-codex-support.md).
 - Use `shared/glossary.md` for terminology and `shared/template-authoring.md`
   when changing templates or the brief contract. Preserve the user's language
   and literal technical identifiers.
@@ -27,4 +29,4 @@ product as recorded in `docs/adr/0007-verifiable-briefs-and-repository-checks.md
 
 After Markdown or skill changes, follow the [test plan](skills/promptify/shared/test-plan.md).
 Run `node --test tests/*.test.mjs` and `git diff --check HEAD` at the root.
-Report evidence, skipped checks and reasons.
+Report discovery, behavior, skipped checks and reasons per host.

@@ -4,6 +4,8 @@
 
 Accepted.
 
+[ADR 0008](0008-native-codex-support.md) limits this orchestration to Claude Code.
+
 ## Context
 
 The evolve task type maps the SIA self-improvement pattern onto Claude Code
