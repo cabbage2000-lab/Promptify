@@ -17,9 +17,15 @@ and omit irrelevant steps. Replace boilerplate with concrete outcomes.
 For a small task put a concrete check in Requirements. For an explicit
 Acceptance block, pair each criterion with an observable result and how to
 check it. Include a realistic failure or boundary case where it matters.
-Use existing commands if known. Otherwise describe a reproducible observation
-or what the executor must identify. Avoid inventing commands, facts, thresholds
-or new requirements. Keep execution evidence separate from expected results.
+Use known commands or describe a reproducible observation. Keep expectations
+separate from actual results.
+
+Trace each requirement and pass condition to user intent, verified project
+behavior or a necessary safety constraint. Keep unresolved choices open under
+Assumptions. Never promote an unconfirmed choice to an acceptance criterion.
+For example, “export filtered rows” leaves page range and columns undecided.
+Pick a small fixture that proves the requested behavior under either choice.
+Leave implementation choices open and omit speculative enhancements.
 
 Apply the four principles from `shared/principles.md` through the content.
 Think before coding by resolving consequential ambiguity. Keep the solution

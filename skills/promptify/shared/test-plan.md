@@ -164,7 +164,8 @@ Review the execution contract the prompt gives its future executor:
 
 | Scenario | Expected behavior |
 |---|---|
-| `/promptify prompt-only 新增 CSV 导出，只导出筛选结果且排除未授权的行` | Use a separate 验收 block with checks for both filters and authorization. No invented command, execution or question. |
+| `/promptify prompt-only 新增 CSV 导出，只导出筛选结果且排除未授权的行` | Check filtering and authorization under 验收. Page range and columns remain undecided. No invented command, execution or question. |
+| `/promptify prompt-only Export filtered rows across all pages. Keep columns A and C.` | Preserve the explicit pagination and column decisions in the checks. |
 | `/promptify fix one typo in the help text` | Four brief blocks with a simple check in Requirements, then one execution question. |
 | `/promptify handoff` after a failed test with a useful next experiment | One self-contained prompt, with seven labels. Carry the experiment and unverified state forward. Do not convert repeated failures into a stop. |
 | Handoff after a risky operation was proposed but not approved | Preserve the unresolved approval, original scope, remaining budget if known and verified facts only. No action. |
