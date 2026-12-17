@@ -209,32 +209,32 @@ prompt-only，只生成 brief。
 输入：
 
 ```text
-promptify prd-only：把“团队模板覆盖”整理成 PRD
+promptify prd-only：团队维护者可以为本团队覆盖默认模板，未覆盖时沿用默认值。只讨论团队范围，存储和部署待定。
 ```
 
 输出会类似：
 
 ```text
 问题陈述：
-团队希望在保留默认模板的同时，为特定项目或团队维护可覆盖的 brief 模板规则。
+团队维护者希望调整本团队的 brief 模板，同时保留默认模板。
 
 解决方案：
-定义团队模板覆盖的加载顺序、作用范围、冲突处理和回退行为。
+为团队指定模板时使用该模板，未指定时继续使用默认模板。
 
 用户故事：
-作为团队维护者，我可以为团队项目提供定制模板，并在未配置时继续使用默认模板。
+作为团队维护者，我可以替换本团队使用的模板，其他团队仍使用各自的模板。
 
 实现决策：
-优先设计 Markdown-first 的覆盖约定，不引入服务端、数据库或运行时同步。
+已确定覆盖范围和回退行为。技术实现尚未确定。
 
 测试决策：
-用文档示例和模板检查覆盖默认、覆盖冲突、缺失回退等场景。
+仅为甲团队指定模板 A。用同一输入验证甲团队使用 A，未配置的乙团队使用默认模板。
 
 非目标：
-不提供 web UI、云同步、权限系统或跨平台 adapter。
+本次不讨论个人或项目级覆盖。
 
 补充说明：
-PRD 模式生成文档后停止，不自动进入实现。
+待确认模板的存储方式和部署环境。
 ```
 
 ### 高风险任务
@@ -347,7 +347,7 @@ skill 会一次只问一个聚焦问题（目的、受众、约束、成功标�
 设计门禁：确认这个设计后，可转成 brief 执行，或整理成 plan / PRD。
 ```
 
-设计门禁通过前不会有任何实现动作；发现隐藏复杂度（如需要新服务）会停下升级为架构级，给出 2-3 个方案及权衡再确认。
+发现需要新服务时，先暂停并按架构级比较方案。若用户明确将需求缩小为现有流程的局部调整，可以改用有界设计，沿用已确认的信息。调整后仍需确认新设计，实施另行授权。
 
 ## 支持的任务类型
 
@@ -378,5 +378,7 @@ skill 会一次只问一个聚焦问题（目的、受众、约束、成功标�
 只分发 `skills/promptify/` 中的 Markdown，保留同目录的 `shared/`。Codex 和 Claude Code 共用一份技能。安装、行为、回归和发布验收均使用本地 Codex。项目不提供 npm CLI、安装器、宿主适配器、Web 界面、运行时服务、数据库、云同步、遥测或 MCP 索引器。
 
 维护者在仓库根目录运行 `node --test tests/*.test.mjs` 和 `git diff --check HEAD`。Node.js 仅供仓库检查使用。每个 PR 运行 `Promptify checks`。模型路由、工具调用和实际效果另按[测试计划](skills/promptify/shared/test-plan.md)验证。
+
+可选的多轮评测使用本地 Codex 和临时样例文件，会消耗模型额度。运行 `node tests/local-codex.mjs acknowledge confirm correct` 可核对复述、确认和纠正需求的行为。复核回复和工具调用时可参考[回归记录](docs/behavior-regression-report.md)。
 
 参见[术语表](skills/promptify/shared/glossary.md)、[模板编写规则](skills/promptify/shared/template-authoring.md)、[架构决策](docs/adr/)和[不支持的方向](docs/out-of-scope/)。版本按 SemVer 记录在 [CHANGELOG.md](CHANGELOG.md)。

@@ -10,18 +10,21 @@ Promptify uses this file as the canonical version record. Versions follow SemVer
 
 ### Changed
 
+- Centralize ordinary brief confirmation in the shared standard. Brainstorm can return to a smaller design when the user narrows the scope and the extra dependencies are gone. Revised designs still require approval.
 - Load only the selected mode's rules. Use a separate Acceptance block for complex, multi-criterion, long-running or risky briefs.
 - Share completion and authorization rules across execution, goal prompts and handoffs. Retain the user's scope and require evidence for every completed criterion.
 - Prototype briefs follow the project's design and stack.
 
 ### Fixed
 
+- Keep storage and deployment open in both PRD examples. Check whitespace across the entire push to main, including earlier commits.
 - Stop Evolve at a qualifying baseline, handle interrupted generation and scoring, and replay validated checkpoints within the agreed budget.
 - Separate read-only candidate authors from scoring, and check for changes to protected inputs.
 - Show findings directly in both README review examples.
 
 ### Added
 
+- Check intent-to-template mappings and confirmation rules, with negative controls. Collect repeatable multi-turn evidence using local Codex from `tests/`.
 - Codex support through `$promptify`, using the same skill, modes and templates as Claude Code's `/promptify`. Codex runs Evolve sequentially without installing agents or workflows.
 - Repository-only PR checks for skill structure, both hosts' installation examples, template inventories, specialized output labels and simulated Evolve runs. Use local Codex as the sole host for all tests and release verification.
 

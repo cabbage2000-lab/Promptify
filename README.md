@@ -210,32 +210,32 @@ A fictional example shows how a review leads with the finding.
 Input:
 
 ```text
-promptify prd-only: turn "team template overrides" into a PRD
+promptify prd-only: Team maintainers can override the default template for their team. Fall back to the default otherwise. Limit this to team overrides. Storage and deployment are undecided.
 ```
 
 Example output:
 
 ```text
 Problem Statement:
-Teams want to maintain overrideable brief template rules for specific projects or teams while keeping the default templates available.
+Team maintainers want to customize their team's brief template while keeping the default available.
 
 Solution:
-Define template override loading order, scope, conflict handling, and fallback behavior.
+Use the team's template when configured. Otherwise use the default.
 
 User Stories:
-As a team maintainer, I can provide custom templates for team projects and keep using defaults when no override is configured.
+As a team maintainer, I can replace my team's template without changing the templates other teams use.
 
 Implementation Decisions:
-Prefer a Markdown-first override convention without introducing a service, database, or runtime sync.
+Team scope and fallback behavior are settled. The technical approach is open.
 
 Testing Decisions:
-Use documentation examples and template checks to cover default behavior, override behavior, override conflicts, and missing fallback.
+Configure template A for the first team only. With the same input, verify that the first team uses A and the second uses the default.
 
 Non-Goals:
-No web UI, cloud sync, permission system, or cross-platform adapter.
+Individual and project overrides are outside this request.
 
 Notes:
-PRD mode stops after generating the document and does not automatically enter implementation.
+Storage and deployment remain open decisions.
 ```
 
 ### High-Risk Task
@@ -359,7 +359,7 @@ Tests: claim conflicts, release, timeout reclaim.
 Design gate: once you approve this design, it can become a brief for execution, or be turned into a plan / PRD.
 ```
 
-No implementation happens before the design gate passes. Hidden complexity (such as needing a new service) stops the flow and upgrades the tier to architectural, which requires 2-3 options with tradeoffs and section-by-section confirmation.
+If the work needs a new service, pause and compare architectural options. If the user narrows the scope to a local change in an existing flow, reuse settled answers and propose a bounded design. The revised design still needs approval. Implementation requires a separate request.
 
 ## Supported Task Types
 
@@ -390,5 +390,7 @@ No implementation happens before the design gate passes. Hidden complexity (such
 Install just the Markdown in `skills/promptify/` with its `shared/` directory intact. Local Codex is the sole test host for installation, behavior and release verification. Promptify has no npm CLI, installer, host adapter, web UI, runtime service, database, cloud sync, telemetry or MCP indexer.
 
 Maintainers run `node --test tests/*.test.mjs` and `git diff --check HEAD` at the repository root. Node.js is only used for repository checks. Every PR runs `Promptify checks`. Verify routing, tool calls and actual outcomes separately using the [test plan](skills/promptify/shared/test-plan.md).
+
+For an optional multi-turn check, run `node tests/local-codex.mjs acknowledge confirm correct` with local Codex. It uses model quota and synthetic files. Review the replies and tool calls alongside the [sample report in Chinese](docs/behavior-regression-report.md).
 
 See the [glossary](skills/promptify/shared/glossary.md), [template guide](skills/promptify/shared/template-authoring.md), [architecture decisions](docs/adr/) and [out-of-scope directions](docs/out-of-scope/). Releases follow SemVer in [CHANGELOG.md](CHANGELOG.md).
