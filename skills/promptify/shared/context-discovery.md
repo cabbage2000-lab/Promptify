@@ -23,11 +23,11 @@ Keep discovery read-only and stop when the relevant question is answered.
 
 ## Where to look
 
-Use applicable project instructions such as `CLAUDE.md` and `AGENTS.md`, then
-target relevant paths, interfaces and existing verification guidance. Consult
-README, build files, CI or tests only if they help. Prefer a short summary over
-raw file contents. Preserve exact commands and paths. Reassess scope and risk
-after discovery.
+Follow the active host's applicable project instructions (e.g. `AGENTS.md` in
+Codex or `CLAUDE.md` in Claude Code). Target relevant paths, interfaces and
+existing verification guidance. Consult README, build files, CI or tests only
+if they help. Prefer a short summary over raw file contents. Preserve exact
+commands and paths. Reassess scope and risk after discovery.
 
 | Task | Useful evidence |
 |---|---|

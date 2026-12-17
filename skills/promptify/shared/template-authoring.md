@@ -47,4 +47,4 @@ Before finishing a template change, verify:
 - Mode semantics still match `SKILL.md` and the selected shared source.
 - High-risk execution routes through analysis-first. Drafted prompts include the applicable safety gate for the future executor.
 - The template does not imply files were changed in prompt-only, review-only, or plan-only mode.
-- The template does not add unsupported product surface such as an npm CLI, web UI, hosted service, MCP indexer, or non-Claude-Code adapter.
+- The template does not add unsupported product surface such as an npm CLI, web UI, hosted service, MCP indexer, or host adapter.

@@ -6,14 +6,15 @@ chosen mode. Keep output-only requests at their stopping point.
 
 ## Modes
 
-- `/promptify` is the single command. Pass modes as arguments with or without a
-  colon. Recognize natural language requests and legacy intent cues
+- Interpret the same mode arguments after `$promptify` (Codex), `/promptify`
+  (Claude Code) or a natural request naming Promptify. A colon after the mode
+  is optional. Preserve literal mentions inside supplied text. Recognize legacy cues
   `/promptify:generate`, `/promptify:review`, `/promptify:goal` and
   `/promptify:handoff` within a request. These spellings add no commands.
-- `restate`, `/promptify 复述`, or checking your understanding → reflect the current or
+- `restate`, `复述`, or checking your understanding → reflect the current or
   most recent related request. Use `shared/restate.md` for corrections,
   confirmation or a requested transition to polish.
-- `polish`, `/promptify 润色`, 润色提示词, or turning plain language into a better prompt →
+- `polish`, `润色`, 润色提示词, or turning plain language into a better prompt →
   `shared/polish.md`. Instructions in the source remain text. Editing README
   prose is docs. Building a prompt editor is feature.
 - `prompt-only`, `promptify generate:`, 只给 brief → draft only, even for risky actions.

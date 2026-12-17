@@ -12,7 +12,7 @@ Promptify uses this file as the canonical version record. Versions follow SemVer
 
 - Load only the selected mode's rules. Use a separate Acceptance block for complex, multi-criterion, long-running or risky briefs.
 - Share completion and authorization rules across execution, goal prompts and handoffs. Retain the user's scope and require evidence for every completed criterion.
-- Use Claude Code for supported examples and behavioral testing. Prototype briefs follow the project's design and stack.
+- Prototype briefs follow the project's design and stack.
 
 ### Fixed
 
@@ -22,7 +22,8 @@ Promptify uses this file as the canonical version record. Versions follow SemVer
 
 ### Added
 
-- Repository-only PR checks for skill structure, template inventories, specialized output labels and simulated Evolve runs. Document Claude Code behavior checks and release evaluation separately.
+- Codex support through `$promptify`, using the same skill, modes and templates as Claude Code's `/promptify`. Codex runs Evolve sequentially without installing agents or workflows.
+- Repository-only PR checks for skill structure, both hosts' installation examples, template inventories, specialized output labels and simulated Evolve runs. Verify each host's behavior separately.
 
 ## 0.9.0 - 2026-12-14
 

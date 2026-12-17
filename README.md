@@ -2,11 +2,9 @@
 
 [简体中文](README.zh-CN.md)
 
-Promptify is a Claude Code skill. Describe a problem with `/promptify` to get a task brief with scope and checks before deciding whether to execute.
+Promptify is a skill for Codex and Claude Code. Describe a problem to get a task brief with scope and checks before deciding whether to execute.
 
-```text
-/promptify Fix double-clicking Save creating two records
-```
+Try `$promptify Fix duplicate records when I double-click Save` in Codex or `/promptify Fix duplicate records when I double-click Save` in Claude Code.
 
 ```text
 Goal:
@@ -28,26 +26,26 @@ submission. Report actual results and any unverified paths.
 
 ## When to use it
 
-Use Promptify when a short request involves a complex project, when scope is easy to misunderstand, or when you want to agree on verification up front. Simple edits with clear instructions can go directly to Claude Code.
+Use Promptify when a short request involves a complex project, when scope is easy to misunderstand, or when you want to agree on verification up front. Simple edits with clear instructions can go directly to your assistant.
 
 A compact brief has Goal, Mode, Context and Requirements. Material assumptions appear separately. Complex, multi-criterion, long-running and high-risk briefs include Acceptance. High-risk actions also have a Safety Gate. Each check connects an expected outcome to a way to observe it. Actual results come after execution.
 
 ## Behavior
 
-| Input | Deliverable and stopping point |
-|---|---|
-| `/promptify <task>` | Inspect relevant context read-only, show the brief and wait for consent |
-| `/promptify prompt-only <task>` | Use the request and conversation by default, return the brief and stop |
-| `/promptify restate <request>` | Reflect intent, allow corrections or explicit execution |
-| `/promptify polish <source>` | Offer three standalone rewrites and an optional choice to execute |
-| `/promptify review-only <scope>` | Read-only review, findings first |
-| `/promptify plan-only <task>` | Staged plan with risks and verification |
-| `/promptify prd-only <idea>` | PRD only, no external publication |
-| `/promptify brainstorm <idea>` | Align on intent, then seek design approval at the appropriate scale |
-| `/promptify goal <task>` | One draft goal prompt |
-| `/promptify handoff` | Verify progress and return a continuation prompt for a fresh session |
+| Codex | Claude Code | Deliverable and stopping point |
+|---|---|---|
+| `$promptify <task>` | `/promptify <task>` | Inspect relevant context read-only, show the brief and wait for consent |
+| `$promptify prompt-only <task>` | `/promptify prompt-only <task>` | Use the request and conversation by default, return the brief and stop |
+| `$promptify restate <request>` | `/promptify restate <request>` | Reflect intent, allow corrections or explicit execution |
+| `$promptify polish <source>` | `/promptify polish <source>` | Offer three standalone rewrites and an optional choice to execute |
+| `$promptify review-only <scope>` | `/promptify review-only <scope>` | Read-only review, findings first |
+| `$promptify plan-only <task>` | `/promptify plan-only <task>` | Staged plan with risks and verification |
+| `$promptify prd-only <idea>` | `/promptify prd-only <idea>` | PRD only, no external publication |
+| `$promptify brainstorm <idea>` | `/promptify brainstorm <idea>` | Align on intent, then seek design approval at the appropriate scale |
+| `$promptify goal <task>` | `/promptify goal <task>` | One draft goal prompt |
+| `$promptify handoff` | `/promptify handoff` | Verify progress and return a continuation prompt for a fresh session |
 
-Output follows the language of the request and preserves commands, paths and identifiers. Pass modes as arguments to the single `/promptify` command. A colon is optional.
+Output follows the language of the request and preserves commands, paths and identifiers. Both forms load the same `SKILL.md`. The colon after a mode is optional.
 
 ## Installation
 
@@ -57,28 +55,55 @@ Clone Promptify to a stable location such as `~/promptify`.
 git clone https://github.com/cabbage2000-lab/Promptify.git ~/promptify
 ```
 
-For personal use across projects, link the whole skill directory under `~/.claude/skills/`.
+Choose one scope per tool. Check for an existing Promptify skill first to avoid duplicates. Link the entire `skills/promptify/` directory to keep `SKILL.md` and `shared/` together.
+
+### Codex
+
+Follow the [Codex skills guide](https://developers.openai.com/codex/skills/) for local discovery. To use the skill across projects, run the following commands.
+
+```bash
+mkdir -p ~/.agents/skills
+ln -s ~/promptify/skills/promptify ~/.agents/skills/promptify
+```
+
+For one project, run these commands from its root.
+
+```bash
+mkdir -p .agents/skills
+ln -s ~/promptify/skills/promptify .agents/skills/promptify
+```
+
+In Codex CLI, look for `promptify` in `/skills` or type `$` to select it. Restart Codex if the skill is missing.
+
+For a read-only check from a project directory, quote the prompt so your shell preserves `$promptify`.
+
+```bash
+codex exec --ephemeral --sandbox read-only --json '$promptify prompt-only: Fix duplicate saves. Do not read the project.'
+```
+
+### Claude Code
+
+For personal use across projects, run these commands.
 
 ```bash
 mkdir -p ~/.claude/skills
 ln -s ~/promptify/skills/promptify ~/.claude/skills/promptify
 ```
 
-For use in a single project, create the link from that project's root.
+For one project, run these commands from its root.
 
 ```bash
 mkdir -p .claude/skills
 ln -s ~/promptify/skills/promptify .claude/skills/promptify
 ```
 
-Choose one installation scope. Linking the entire skill directory keeps `SKILL.md` and `shared/` together.
-
 ## Usage
 
-Start Claude Code in your working project and invoke the skill with `/promptify <task>`. You can also ask for Promptify by name in a natural-language request.
+Enter `$promptify` in Codex or `/promptify` in Claude Code in your project's chat. The examples below work with either prefix. You can also ask for Promptify by name in a natural-language request.
 
 ```text
-/promptify Fix the login failure message
+$promptify Fix the login failure message
+$promptify restate: I want to summarize next week’s inventory alerts
 promptify: review the current changes
 promptify: turn the current discussion into a PRD
 promptify: implementation plan for team template overrides
@@ -105,7 +130,7 @@ Use `/promptify restate what you think I want` to check an earlier request. Add 
 ### Prompt Polish
 
 ```text
-/promptify polish: Help me figure out why sales dropped this week.
+$promptify polish: Help me figure out why sales dropped this week.
 ```
 
 1. **Default recommendation**　Compare this week's sales with a comparable period. Use the available data to locate where most of the decline occurred and distinguish supported explanations from hypotheses.
@@ -155,11 +180,12 @@ State assumptions about the time window, unit of analysis and retention definiti
 
 ### Evolve
 
-`/promptify Optimize this classification prompt to 90% accuracy`
+`$promptify evolve: Optimize this classification prompt to 90% accuracy`
 
 Agree on a scoring command or fixed rubric, cost, budget and files before starting. The default limit is three candidate generations. If the untouched original scores 92% at gen 0, report success without generating a candidate.
 
-Execution creates two read-only candidate authors, `evolve-meta.md` and `evolve-feedback.md`, in the target project's `.claude/agents/`. A script in `.claude/workflows/` coordinates the run when Workflow is available. Otherwise the main session runs the steps in order. A separate evaluator records candidate copies and evidence in `evolve-runs/run_<id>/` and keeps scoring inputs fixed.
+- **Codex** generates and evaluates candidates in sequence in the current conversation. Only copies and evidence under `evolve-runs/run_<id>/` are written. No agent definitions or tool configuration are needed.
+- **Claude Code** sets up two read-only candidate authors under `.claude/agents/` in the target project. A script under `.claude/workflows/` coordinates the run when Workflow is available. Otherwise the main session runs the steps in order. The scoring rules and run layout are the same.
 
 Stop on reaching the target, spending the budget or seeing two generations without improvement over the best score. Resume an interrupted run from a validated checkpoint. Report verified scores, the best generation, its diff and resume instructions. Replacing the original requires separate consent.
 
@@ -361,7 +387,7 @@ No implementation happens before the design gate passes. Hidden complexity (such
 
 ## Project boundaries and verification
 
-Install just the Markdown in `skills/promptify/` with its `shared/` directory intact. Claude Code is the supported host and release verification target. Promptify has no npm CLI, installer, other host adapter, web UI, runtime service, database, cloud sync, telemetry or MCP indexer.
+Install just the Markdown in `skills/promptify/` with its `shared/` directory intact. Verify the same skill separately in Codex and Claude Code. Promptify has no npm CLI, installer, host adapter, web UI, runtime service, database, cloud sync, telemetry or MCP indexer.
 
 Maintainers run `node --test tests/*.test.mjs` and `git diff --check HEAD` at the repository root. Node.js is only used for repository checks. Every PR runs `Promptify checks`. Verify routing, tool calls and actual outcomes separately using the [test plan](skills/promptify/shared/test-plan.md).
 

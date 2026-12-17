@@ -50,7 +50,7 @@ test('one Markdown skill with resolvable shared references', () => {
   assert.match(entry, /^---\nname: promptify\ndescription: .+\n---\n/)
   assert.doesNotMatch(entry, /templates\/\*|template-authoring\.md|test-plan\.md/)
   for (const ref of ['task-routing', 'safety', 'brief-standard', 'completion', 'context-discovery',
-    'restate', 'polish', 'brainstorm', 'evolution-loop']) {
+    'restate', 'polish', 'brainstorm', 'evolution-loop', 'claude-evolve']) {
     assert.ok(entry.includes('shared/' + ref + '.md'), 'Missing route to ' + ref)
   }
   for (const file of files) {
@@ -59,7 +59,6 @@ test('one Markdown skill with resolvable shared references', () => {
       const path = (ref.startsWith('shared/') ? skill : shared) + '/' + ref
       assert.ok(files.includes(path), file + ' broken reference ' + ref)
     }
-    assert.doesNotMatch(body, /\$promptify\b|\bCodex\b/, file + ' use the Claude Code entry')
   }
 })
 
@@ -119,11 +118,44 @@ test('brief labels and localized examples agree on acceptance and risk', () => {
   }
 })
 
+test('both hosts select one skill and document equivalent modes', () => {
+  const sources = [skill + '/SKILL.md', shared + '/task-routing.md', ...readmes]
+  for (const path of sources) {
+    const body = read(path)
+    for (const term of ['Codex', '$promptify', 'Claude Code', '/promptify']) {
+      assert.ok(body.includes(term), path + ' missing ' + term)
+    }
+  }
+  for (const path of readmes) {
+    const body = read(path)
+    const examples = [...body.matchAll(/^\| `\$promptify([^`]*)` \| `\/promptify([^`]*)` \|/gm)]
+    const modes = examples.map(([, codex, claude]) => {
+      assert.equal(codex, claude, path + ' different mode arguments')
+      return codex.trim().split(' ')[0]
+    })
+    const zh = path.endsWith('zh-CN.md')
+    assert.deepEqual(modes, [zh ? '<任务>' : '<task>', 'prompt-only', zh ? '复述' : 'restate',
+      zh ? '润色' : 'polish', 'review-only', 'plan-only', 'prd-only', 'brainstorm', 'goal', 'handoff'], path)
+  }
+})
+
+test('both READMEs link the complete skill for user and project installs', () => {
+  for (const path of readmes) {
+    const blocks = [...read(path).matchAll(/```bash\n([\s\S]*?)\n```/g)].map(m => m[1])
+    const smoke = blocks.find(command => command.startsWith('codex exec '))
+    assert.ok(smoke?.includes('--sandbox read-only'), path + ' missing read-only Codex example')
+    assert.match(smoke, / '\$promptify prompt-only[^']+'$/, path + ' shell must preserve $promptify')
+    for (const dir of ['~/.agents/skills', '.agents/skills', '~/.claude/skills', '.claude/skills']) {
+      const commands = 'mkdir -p ' + dir + '\nln -s ~/promptify/' + skill + ' ' + dir + '/promptify'
+      assert.ok(blocks.includes(commands), path + ' missing whole-skill install under ' + dir)
+    }
+  }
+})
+
 test('public examples and contributor guidance', () => {
   for (const file of readmes) {
     const body = read(file)
     assert.match(body, /\/promptify (?:restate|复述)/)
-    assert.doesNotMatch(body, /\$promptify\b|~\/\.codex\//)
     const review = body.split('### Review\n')[1]?.split('\n### ')[0]
     assert.ok(review && !/^(Goal:|目标：)$/m.test(review), file + ' show actual review findings')
     for (const [, ref] of body.matchAll(/`(skills\/promptify\/[\w./-]+\.md)`/g)) {

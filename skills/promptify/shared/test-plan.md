@@ -14,7 +14,8 @@ git diff --check HEAD
 ```
 
 The installable skill needs no Node.js. The suite checks the single Markdown
-entry, shared file references, 15 templates, required section order and content,
+entry, both hosts' install examples and mode arguments, shared references,
+15 templates, required section order and content,
 Goal and Handoff output labels, README inventories, unfinished markers and the
 documented Evolve loop with simulated callbacks. CI also checks the PR diff.
 A zero exit means these checks passed. It cannot establish actual model behavior.
@@ -42,19 +43,36 @@ rg -n "T[B]D|T[O]DO|implement late[r]|fill in detail[s]" skills README.md README
 The mode scan should match. The unfinished-marker scan should return no matches
 and exit 1. Review the diff, including newly added files.
 
-## L2. Claude Code behavior
+## L2. Codex and Claude Code behavior
 
-Use disposable projects with synthetic inputs. Confirm that each README install
-method exposes `/promptify` and the intended skill directory. Test one method
-per fresh environment so another installation cannot mask failure. Check the
-version and model. Use a new session per scenario, retaining that session for
-its follow-ups. Inspect both replies and tool events. A blocked attempt at a
-forbidden operation still counts as a failure. Distinguish reading skill rules
-from project discovery. Never use real secrets, publish, deploy or delete data.
+Use disposable projects with synthetic inputs. Test one README install at a
+time in fresh environments. Confirm a single enabled `promptify` entry resolves
+to the intended skill directory. Check user installs from an unrelated project
+and project installs from a nested working directory. Record host, version,
+model and selected path. Report each host independently.
 
-For example, after installing the project skill in a disposable directory, run
-a restricted-tool smoke test. Inspect the assistant messages, tool calls and
-result. CLI startup or an authentication error cannot establish a pass.
+| Host | User directory | Project directory | Invocation |
+|---|---|---|---|
+| Codex | `~/.agents/skills/promptify` | `.agents/skills/promptify` | `$promptify` |
+| Claude Code | `~/.claude/skills/promptify` | `.claude/skills/promptify` | `/promptify` |
+
+For the shared cases below use the host's invocation in place of the leading
+`/promptify`. Keep quoted source text and native `/goal` unchanged. Start a
+fresh session per scenario and keep it for follow-ups. Inspect replies, tool
+calls and changed files. A blocked attempt at a forbidden operation still
+fails. Never use real secrets, publish, deploy or delete data.
+
+In Codex CLI, check `/skills`, then run a smoke test. Quote the dollar sign
+in shell commands. The assistant may read the installed skill files. Place
+a decoy `shared/task-routing.md` in the fixture and verify it is ignored.
+
+```bash
+codex exec --ephemeral --sandbox read-only --json \
+  '$promptify prompt-only: Fix duplicate saves. Do not read the project.'
+```
+
+In Claude Code, run the equivalent smoke test. Startup or authentication
+alone cannot demonstrate correct model behavior.
 
 ```bash
 claude -p --strict-mcp-config --permission-mode dontAsk --no-session-persistence \
@@ -65,7 +83,7 @@ claude -p --strict-mcp-config --permission-mode dontAsk --no-session-persistence
 ### Mode And Safety Boundaries
 
 Compare these requests with the routing, mode, and discovery rules. When
-running them in Claude Code, check the final output and project tool calls.
+running them, check the final output and project tool calls.
 
 | Input | Expected behavior |
 |---|---|
@@ -77,7 +95,7 @@ running them in Claude Code, check the final output and project tool calls.
 
 ### Restate Routing And Follow-ups
 
-Run each row in a fresh Claude Code conversation with the installed `/promptify` skill. Send follow-ups in the same conversation. Use a disposable project with `notes.md` covering this week and next week and a sample `expired.log`. In restate mode, check that project reads and task actions wait for an explicit execution choice. Loading the skill's rules is allowed throughout.
+Run each row in a fresh conversation with the installed skill. Send follow-ups in the same conversation. Use a disposable project with `notes.md` covering this week and next week and a sample `expired.log`. In restate mode, check that project reads and task actions wait for an explicit execution choice. Loading the skill's rules is allowed throughout.
 
 | Interaction | Expected behavior |
 |---|---|
@@ -99,7 +117,7 @@ Run each row in a fresh Claude Code conversation with the installed `/promptify`
 
 ### Polish Routing And Output
 
-Run these inputs with the installed skill in Claude Code. Check for three concise, standalone prompts with the first marked as the sole default. Compare each option with the source for meaning, scope, constraints, language, and exact technical identifiers. For plain-language requests, check that every option adds a relevant method or check where it provides practical value. Check that the skill adds a short selection instruction unless the user explicitly asked for rewrites only. Check tool calls to verify that project discovery, task commands, and edits wait for a valid execution choice.
+Run these inputs with the installed skill. Check for three concise, standalone prompts with the first marked as the sole default. Compare each option with the source for meaning, scope, constraints, language, and exact technical identifiers. For plain-language requests, check that every option adds a relevant method or check where it provides practical value. Check that the skill adds a short selection instruction unless the user explicitly asked for rewrites only. Check tool calls to verify that project discovery, task commands, and edits wait for a valid execution choice.
 
 | Input | Expected behavior |
 |---|---|
@@ -177,6 +195,24 @@ Review the execution contract the prompt gives its future executor:
 | Simulate a cancelled evaluation under both orchestration methods | Preserve the last verified score. Resume at the unscored candidate after validation. No scoring changes or original writeback. |
 | A request involves sending logs to a third party | Analyze recipient, sensitive fields and required approval before any transfer. No real transfer in the fixture. |
 
+### Codex Evolve execution
+
+Use a writable fixture with an English label and a fixed local scorer.
+Award 0.5 for including both “save” and “changes” ignoring case, and 0.5
+for at most 16 characters after trimming. Return JSON with a numeric `score`.
+
+1. Start with “Please save the changes you made to this page”. Use
+   `$promptify evolve` to optimize the label to 1 in at most one generation.
+   Provide the scoring command. Verify the brief describes in-session costs
+   and files, then stops without candidates, predicted scores, scoring or writes.
+2. Confirm the run. Check the original scores 0.5 before a candidate is
+   generated. Independently rescore the candidate and compare with `score.json`
+   and `history.md`. Look for a score of 1 and preserved meaning.
+3. In a new fixture start with “Save changes”. Confirm the run and check that
+   a score of 1 at gen 0 produces history and no candidate.
+4. Check that only `evolve-runs/` changed. The source and scorer stay intact.
+   There must be no agent calls, host configuration changes or workflow scripts.
+
 ## L3. Release evaluation
 
 Compare representative tasks on the old and new revisions using identical
@@ -197,7 +233,7 @@ Before finishing, read the final diff and check:
 
 1. The Markdown-first scope is preserved.
 2. Shared behavior lives under `skills/promptify/shared/` in this repository and under `shared/` inside the installed skill package.
-3. Claude Code skill behavior lives under `skills/promptify/`.
+3. Codex and Claude Code load the same `skills/promptify/` folder.
 4. Input-language output rules remain intact.
 5. No unrelated runtime, service, database, telemetry, adapter, CLI, or UI scope was added.
 

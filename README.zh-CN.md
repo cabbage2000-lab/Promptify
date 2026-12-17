@@ -2,11 +2,9 @@
 
 [English](README.md)
 
-Promptify 是一个 Claude Code skill。用 `/promptify` 描述要解决的问题，先拿到一份写明目标、范围和验收方法的任务 brief，再决定是否执行。
+Promptify 是 Codex 和 Claude Code 共用的技能。用一句话描述问题，先看包含目标、范围和验收方法的任务 brief，再决定是否执行。
 
-```text
-/promptify 修复双击保存时创建两条记录的问题
-```
+在 Codex 中输入 `$promptify 修复双击保存时创建两条记录的问题`，在 Claude Code 中输入 `/promptify 修复双击保存时创建两条记录的问题`。
 
 ```text
 目标：
@@ -27,26 +25,26 @@ Promptify 是一个 Claude Code skill。用 `/promptify` 描述要解决的问�
 
 ## 什么时候使用
 
-任务很短但上下文复杂、容易误解范围或需要提前约定验收方法时，适合先用 Promptify。范围和做法已经清楚的小修改可以直接交给 Claude Code。
+任务很短但上下文复杂、容易误解范围或需要提前约定验收方法时，适合先用 Promptify。范围和做法已经清楚的小修改可以直接交给当前助手。
 
 普通 brief 包含目标、模式、上下文和要求。影响结果的假设会单独列出。复杂、多项验收、长期或高风险任务增加「验收」，高风险操作另列「安全门禁」。每个验收条件写明预期行为和验证方式，执行后再报告实际结果。
 
 ## 行为
 
-| 输入 | 交付和停止位置 |
-|---|---|
-| `/promptify <任务>` | 按需只读了解项目，展示 brief，等待执行确认 |
-| `/promptify prompt-only <任务>` | 默认只用请求和对话，给出 brief 后结束 |
-| `/promptify 复述 <需求>` | 核对目标，可纠正或明确选择执行 |
-| `/promptify 润色 <原文>` | 三个可独立使用的版本，可选一条执行 |
-| `/promptify review-only <范围>` | 只读审查，先列发现 |
-| `/promptify plan-only <任务>` | 只给分阶段计划、风险和检查方式 |
-| `/promptify prd-only <需求>` | 只交付 PRD，不发布到外部系统 |
-| `/promptify brainstorm <想法>` | 先对齐理解，再按规模确认设计 |
-| `/promptify goal <任务>` | 只起草一份目标提示词 |
-| `/promptify handoff` | 核实进度，生成一份可交给新会话的提示词 |
+| Codex | Claude Code | 交付和停止位置 |
+|---|---|---|
+| `$promptify <任务>` | `/promptify <任务>` | 按需只读了解项目，展示 brief，等待执行确认 |
+| `$promptify prompt-only <任务>` | `/promptify prompt-only <任务>` | 默认只用请求和对话，给出 brief 后结束 |
+| `$promptify 复述 <需求>` | `/promptify 复述 <需求>` | 核对目标，可纠正或明确选择执行 |
+| `$promptify 润色 <原文>` | `/promptify 润色 <原文>` | 三个可独立使用的版本，可选一条执行 |
+| `$promptify review-only <范围>` | `/promptify review-only <范围>` | 只读审查，先列发现 |
+| `$promptify plan-only <任务>` | `/promptify plan-only <任务>` | 只给分阶段计划、风险和检查方式 |
+| `$promptify prd-only <需求>` | `/promptify prd-only <需求>` | 只交付 PRD，不发布到外部系统 |
+| `$promptify brainstorm <想法>` | `/promptify brainstorm <想法>` | 先对齐理解，再按规模确认设计 |
+| `$promptify goal <任务>` | `/promptify goal <任务>` | 只起草一份目标提示词 |
+| `$promptify handoff` | `/promptify handoff` | 核实进度，生成一份可交给新会话的提示词 |
 
-输出语言跟随请求，命令、路径和技术标识保持原样。只有 `/promptify` 一个入口。模式作为参数传入，冒号可省略。
+输出语言跟随请求，命令、路径和技术标识保持原样。两种写法使用同一个 `SKILL.md`，模式后面的冒号可省略。
 
 ## 安装
 
@@ -56,28 +54,55 @@ Promptify 是一个 Claude Code skill。用 `/promptify` 描述要解决的问�
 git clone https://github.com/cabbage2000-lab/Promptify.git ~/promptify
 ```
 
-如果需要在多个项目中使用，把整个 Skill 目录链接到个人的 `~/.claude/skills/`。
+每个工具只选一种安装范围。先检查技能列表，已有 Promptify 时核对来源，避免同名副本。链接整个 `skills/promptify/` 目录，保留 `SKILL.md` 和 `shared/`。
+
+### Codex
+
+按 [Codex 技能文档](https://developers.openai.com/codex/skills/)选择个人目录或项目目录。跨项目使用时运行以下命令。
+
+```bash
+mkdir -p ~/.agents/skills
+ln -s ~/promptify/skills/promptify ~/.agents/skills/promptify
+```
+
+只在一个项目中使用时，在该项目根目录运行以下命令。
+
+```bash
+mkdir -p .agents/skills
+ln -s ~/promptify/skills/promptify .agents/skills/promptify
+```
+
+在 Codex CLI 的 `/skills` 里查看 `promptify`，也可在输入框键入 `$` 选择它。若未显示，重启 Codex。
+
+也可以在项目目录执行一次只读检查。用单引号保留 `$promptify`，避免被 shell 当作变量展开。
+
+```bash
+codex exec --ephemeral --sandbox read-only --json '$promptify prompt-only 修复重复保存问题。只用这条消息，不读取项目。'
+```
+
+### Claude Code
+
+跨项目使用时运行以下命令。
 
 ```bash
 mkdir -p ~/.claude/skills
 ln -s ~/promptify/skills/promptify ~/.claude/skills/promptify
 ```
 
-如果只在一个项目中使用，在该项目的根目录运行以下命令。
+只在一个项目中使用时，在该项目根目录运行以下命令。
 
 ```bash
 mkdir -p .claude/skills
 ln -s ~/promptify/skills/promptify .claude/skills/promptify
 ```
 
-选择一种安装范围即可。链接整个 Skill 目录会将 `SKILL.md` 与 `shared/` 一同交给 Claude Code。
-
 ## 使用
 
-在工作项目中启动 Claude Code，输入 `/promptify <任务>` 调用 Skill。也可以在自然语言请求中指定使用 Promptify。
+在工作项目的对话框中输入 `$promptify`（Codex）或 `/promptify`（Claude Code），后接相同的请求。以下示例可替换开头的调用标记。也可以在自然语言请求中指定 Promptify。
 
 ```text
-/promptify 修复登录失败提示
+$promptify 修复登录失败提示
+$promptify 复述：我想统计下周的库存预警
 promptify：当前改动 review 一下
 promptify：把当前讨论整理成 PRD
 promptify：支持团队模板覆盖的实现计划
@@ -104,7 +129,7 @@ promptify：帮我想想怎么做团队知识库，还没想清楚
 ### 提示词润色
 
 ```text
-/promptify 润色：帮我看看这周销量为什么降了。
+$promptify 润色：帮我看看这周销量为什么降了。
 ```
 
 1. **默认推荐**　将本周销量与可比时段对照。根据现有数据定位主要降幅来自哪里，并区分有证据支持的原因和待验证的假设。
@@ -154,11 +179,12 @@ prompt-only，只生成 brief。
 
 ### Evolve
 
-`/promptify 把这个分类 prompt 的准确率优化到 90%`
+`$promptify evolve 把这个分类 prompt 的准确率优化到 90%`
 
 先约定评估命令或固定评分标准，说明调用成本、预算和文件，再等待确认。默认最多生成 3 代。原件的 gen 0 准确率若已达 92%，直接报告达标，无需生成候选。
 
-执行时在目标项目的 `.claude/agents/` 下创建 `evolve-meta.md` 和 `evolve-feedback.md` 两个只读角色。支持 Workflow 时由 `.claude/workflows/` 中的脚本协调，否则由主会话顺序执行。独立评估步骤在 `evolve-runs/run_<id>/` 保存候选副本和证据，保持评分依据不变。
+- **Codex** 在当前会话中依次生成候选、按固定方法评分，只在 `evolve-runs/run_<id>/` 保存副本和证据。无需创建代理定义或修改工具配置。
+- **Claude Code** 在目标项目的 `.claude/agents/` 下配置两个只读候选生成角色。支持 Workflow 时由 `.claude/workflows/` 中的脚本协调，否则由主会话顺序执行。沿用相同的评分规则和运行目录。
 
 达到目标、用完预算或连续两代未改善最优分数时停止。中断时从已验证的检查点恢复。报告真实分数、最优代、差异和续跑方法，单独取得确认后才能回写原件。
 
@@ -349,7 +375,7 @@ skill 会一次只问一个聚焦问题（目的、受众、约束、成功标�
 
 ## 项目边界与验证
 
-只分发 `skills/promptify/` 中的 Markdown，保留同目录的 `shared/`。Claude Code 是正式支持和验证的宿主。项目不提供 npm CLI、安装器、其他宿主适配器、Web 界面、运行时服务、数据库、云同步、遥测或 MCP 索引器。
+只分发 `skills/promptify/` 中的 Markdown，保留同目录的 `shared/`。Codex 和 Claude Code 共用一份技能，分别验证。项目不提供 npm CLI、安装器、宿主适配器、Web 界面、运行时服务、数据库、云同步、遥测或 MCP 索引器。
 
 维护者在仓库根目录运行 `node --test tests/*.test.mjs` 和 `git diff --check HEAD`。Node.js 仅供仓库检查使用。每个 PR 运行 `Promptify checks`。模型路由、工具调用和实际效果另按[测试计划](skills/promptify/shared/test-plan.md)验证。
 
