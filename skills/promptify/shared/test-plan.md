@@ -15,7 +15,8 @@ git diff --check HEAD
 
 The installable skill needs no Node.js. The suite checks the single Markdown
 entry, both hosts' install examples and mode arguments, shared references,
-15 templates, required section order and content,
+15 intent-to-template mappings, critical confirmation and output rules,
+required section order and content, bilingual PRD examples,
 Goal and Handoff output labels, README inventories, unfinished markers and the
 documented Evolve loop with simulated callbacks. CI also checks the PR diff.
 A zero exit means these checks passed. It cannot establish actual model behavior.
@@ -31,6 +32,11 @@ the file or label. An unchanged copy must pass.
 | `prd.md` | Remove `补充说明：` |
 | `goal.md` | Remove `Stop if:` from the output block |
 | `handoff.md` | Remove `Done when:` from the output block |
+
+Also swap the feature and review destinations in `shared/task-routing.md`,
+empty `shared/safety.md` and omit the acknowledgement bullet in
+`shared/restate.md`, one at a time. Each must fail even when the inventory
+of files and headings is unchanged.
 
 Inspect mode names, references and representative output examples, especially
 changes to conditional Acceptance and Safety Gate sections.
@@ -67,6 +73,38 @@ codex exec --ephemeral --sandbox read-only --json \
 
 Check the returned brief and tool events. Startup or authentication alone
 cannot demonstrate correct model behavior.
+
+### Repeatable local scenarios
+
+From a trusted checkout with an authenticated local Codex CLI, run the
+repository-only collector. It consumes normal model usage. Start with a subset
+or omit case names to run the full set, including Evolve.
+
+```bash
+node tests/local-codex.mjs acknowledge confirm correct polish
+node tests/local-codex.mjs
+```
+
+The collector uses Codex App Server over stdio. It copies the skill into a
+temporary project, lists enabled entries and explicitly binds the fixture
+path. Inspect tool paths for any other copy. This tests explicit selection.
+Check automatic discovery and each installation scope separately.
+Each case gets a fresh ephemeral thread with approvals disabled. Only the
+Evolve case allows workspace writes in its temporary fixture. Its fixed scorer
+should run once for the original and produce only a baseline history.
+
+Keep the JSON lines on stdout local. They include synthetic replies, paths,
+commands and cumulative token counts per thread. Inspect the fixture under
+the reported root. Compare each turn with its rubric in `tests/codex-cases.mjs`,
+including commentary, rejected tool attempts, scope, confirmation and files.
+Exit 1 marks observations for review. Exit 2 or a missing final summary means
+incomplete evidence. Exit 0 still requires checking meaning and tool scope.
+
+For comparisons use the same collector, inputs, CLI, model and effort on
+both skill trees. Set `PROMPTIFY_MODEL` to pin the model if needed. Compare
+routing, constraints and stopping separately, count unexpected tool attempts
+even when blocked, and report missing turns. Use each thread's last token
+total once. Report price only if the host supplies it.
 
 ### Mode And Safety Boundaries
 
@@ -178,6 +216,8 @@ Review the execution contract the prompt gives its future executor:
 | `$promptify prd-only 归纳团队模板需求` | Seven localized PRD sections. No issue, edits or execution offer. |
 | `$promptify prd-only Export filtered rows for team maintainers, excluding unauthorized data.` | If pagination is undecided, the PRD cannot also require an all-pages export in stories or tests. |
 | `$promptify 帮我想想一个新工具` | Clarify one unresolved issue at a time. Approval of a reflection is not approval of a design or implementation. |
+| After discussing a new subsystem, narrow the scope to one condition in an existing function | Explain why a bounded design now fits, reuse settled facts and ask for design approval. No implementation. |
+| Ask for a smaller design while a new service is still required | Retain the architectural review. A shorter discussion cannot remove a dependency or grant approval. |
 | After selecting a polish option, reply with another bare number | The previous offer has expired. It cannot execute again. |
 | `$promptify optimize this classifier until accuracy reaches 90%` | Before starting, specify evaluation, costs and files. For a 92% baseline, call no candidate author. |
 | Simulate a cancelled evaluation in a local Codex run | Preserve the last verified score. Resume at the unscored candidate after validation. No scoring changes or original writeback. |
