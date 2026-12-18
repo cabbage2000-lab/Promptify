@@ -13,7 +13,8 @@ Each compact template should preserve these blocks unless the task type explicit
 
 Add `假设：` only when the task type commonly has ambiguity that must be surfaced.
 Use `验收：` / `Acceptance` for complex, long-running, multi-criterion or high-risk
-briefs. Pair each expected result with a reproducible check. For simple tasks
+briefs. Follow `shared/brief-standard.md` for outcomes and counterexamples
+and `shared/context-discovery.md` for choosing checks. For simple tasks
 keep the check under `要求：`. Add `安全门禁：` for high-risk operations.
 
 The selected mode controls the output. Review, plan and brainstorm use the

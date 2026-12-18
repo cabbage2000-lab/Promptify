@@ -17,9 +17,14 @@ Context:
 Check the Save handler, request processing and existing tests.
 
 Requirements:
-Compare record counts before and after the fix with the same input.
-Exercise single and double clicks. Limit the change to the duplicate
-submission. Report actual results and any unverified paths.
+Limit changes to the cause of duplicate submissions. Reuse existing checks.
+Report actual results and any unverified paths.
+
+Acceptance:
+- Reproduce the duplicate. Repeat the same double-click after the fix and
+  verify that exactly one new record was stored.
+- A single click still adds one record. A disabled button alone cannot
+  establish how many records were written.
 ```
 
 **Should I proceed with this brief?**
@@ -29,6 +34,8 @@ submission. Report actual results and any unverified paths.
 Use Promptify when a short request involves a complex project, when scope is easy to misunderstand, or when you want to agree on verification up front. Simple edits with clear instructions can go directly to your assistant.
 
 A compact brief has Goal, Mode, Context and Requirements. Material assumptions appear separately. Complex, multi-criterion, long-running and high-risk briefs include Acceptance. High-risk actions also have a Safety Gate. Each check connects an expected outcome to a way to observe it. Actual results come after execution.
+
+Promptify starts with your verification method and reuses relevant checks from project docs, tests or CI when reads are allowed. If no command is known, the brief describes a reproducible action and the expected result. When project reads are off limits, the executor locates the checks later.
 
 ## Behavior
 
@@ -277,15 +284,15 @@ Scope:
 - Locate the Save handler and tests. Limit changes to this logic and regression cases.
 
 Constraints:
-- Preserve single clicks and unrelated work. Investigate in-scope uncertainty
-  and use evidence to choose the next step. Continue after repeated failures
-  if a useful new experiment remains.
+- Preserve single clicks and unrelated work. Choose reversible implementation
+  details within scope. Continue while a useful new experiment remains.
+- Never weaken assertions or skip failed checks to claim success.
 
 Done when:
 1. Reproduce the duplicate, then repeat the same input after the fix.
    A double-click now creates one record.
-2. A single click still creates one record. All constraints hold. Report
-   changes, checks, actual results and residual risks.
+2. A single click still creates one record. For each case, report the check
+   and observed record count on the final version, changes and residual risks.
 
 Stop if:
 - A decision, change to acceptance, wider scope or risky operation requires
@@ -300,7 +307,7 @@ Submit the draft separately. The `/goal` prefix and English labels are output co
 
 `/promptify handoff`
 
-This example assumes the session verified a change and an outstanding test failure.
+In this example the Save handler changed after the single-click test passed.
 
 ```text
 Continue the duplicate-save fix. Single and double clicks should each create one record.
@@ -309,13 +316,15 @@ Context to read first:
 - Run git status and git diff to verify the handler and test changes.
 
 Progress so far (do not redo):
-- The Save handler changed. The single-click test passed.
+- The single-click test passed before the verified change to the Save handler.
 
 Where it stopped:
-- The double-click test still observes two records.
+- A double-click still creates two records. The earlier single-click result
+  only covers the previous version. The new handler needs a fresh check.
 
 Next:
-- Trace both requests to see if a second submission path exists.
+- Trace both requests. After the fix, recheck how many records are stored
+  for both a single click and a double-click.
 
 Constraints:
 - Limit changes to the affected logic and regression tests. Preserve

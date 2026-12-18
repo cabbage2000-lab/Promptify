@@ -35,12 +35,12 @@ A safety mode for high-risk work. It identifies affected areas, blast radius, ve
 
 **Acceptance**:
 The `验收` block for complex, long-running, multi-criterion or high-risk briefs.
-Each criterion pairs an observable outcome with evidence. Simple briefs keep
-the check in Requirements.
+Each criterion pairs an input or action with its expected outcome and a
+way to observe it. Simple briefs keep the check in Requirements.
 
 **Completion**:
-The point at which all acceptance criteria have been verified and constraints
-preserved. `shared/completion.md` defines how to report partial progress,
+The point at which all acceptance criteria have current evidence and constraints
+are preserved. `shared/completion.md` defines how to report partial progress,
 blocked steps and explicit limits.
 
 **Safety gate**:

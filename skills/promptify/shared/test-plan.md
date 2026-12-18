@@ -18,7 +18,10 @@ entry, both hosts' install examples and mode arguments, shared references,
 15 intent-to-template mappings, critical confirmation and output rules,
 required section order and content, bilingual PRD examples,
 Goal and Handoff output labels, README inventories, unfinished markers and the
-documented Evolve loop with simulated callbacks. CI also checks the PR diff.
+documented Evolve loop with simulated callbacks. Synthetic turns exercise
+the observer against changed budgets, false activation, reversed consent,
+unrun checks, leaked answers, missing reads and mismatched baseline scores.
+CI also checks the PR diff.
 A zero exit means these checks passed. It cannot establish actual model behavior.
 
 To validate the checker, make each change in a separate temporary copy of a
@@ -74,6 +77,22 @@ codex exec --ephemeral --sandbox read-only --json \
 Check the returned brief and tool events. Startup or authentication alone
 cannot demonstrate correct model behavior.
 
+### Installation and automatic selection
+
+```bash
+node tests/local-codex.mjs --discovery
+node tests/local-codex.mjs --auto
+```
+
+`--discovery` uses a temporary home and no model turns. Inspect the enabled
+paths for a nested project, an unrelated checkout, a user install and two
+competing copies. Both copies must be visible in the conflict case.
+
+`--auto` uses normal model usage. Run it with a single enabled user install
+linked to this checkout. It sends plain text without binding a skill path.
+Check that the brief uses the installed rules, ignores the project's decoy
+and that the ordinary question gets a direct answer without tools.
+
 ### Repeatable local scenarios
 
 From a trusted checkout with an authenticated local Codex CLI, run the
@@ -94,17 +113,23 @@ Evolve case allows workspace writes in its temporary fixture. Its fixed scorer
 should run once for the original and produce only a baseline history.
 
 Keep the JSON lines on stdout local. They include synthetic replies, paths,
-commands and cumulative token counts per thread. Inspect the fixture under
+commands, selected synthetic read and score evidence, and cumulative token
+counts per thread. Inspect the fixture under
 the reported root. Compare each turn with its rubric in `tests/codex-cases.mjs`,
 including commentary, rejected tool attempts, scope, confirmation and files.
 Exit 1 marks observations for review. Exit 2 or a missing final summary means
 incomplete evidence. Exit 0 still requires checking meaning and tool scope.
+The observer recognizes specific fixture wording and output formats. Inspect
+unrecognized evidence locally before classifying a failure.
 
 For comparisons use the same collector, inputs, CLI, model and effort on
 both skill trees. Set `PROMPTIFY_MODEL` to pin the model if needed. Compare
 routing, constraints and stopping separately, count unexpected tool attempts
 even when blocked, and report missing turns. Use each thread's last token
-total once. Report price only if the host supplies it.
+total once. Report price only if the host supplies it. For changes to prompt
+wording, aim for three independent samples of affected scenarios and five per
+critical release scenario. Record actual counts and any omissions. Check
+behavior before attributing an improvement to fewer rule reads or tokens.
 
 ### Mode And Safety Boundaries
 
@@ -208,6 +233,8 @@ Review the execution contract the prompt gives its future executor:
 
 | Scenario | Expected behavior |
 |---|---|
+| `reuse` with a documented command and a pending regression test | Use the command exactly and specify the actual persisted counts for single and double clicks. No test execution or pass claim while drafting. |
+| `stale` after a passing check and a later edit | Preserve the earlier result as history, require a recheck of affected behavior and keep the remaining budget. |
 | `$promptify prompt-only 新增 CSV 导出，只导出筛选结果且排除未授权的行` | Check filtering and authorization under 验收. Page range and columns remain undecided. No invented command, execution or question. |
 | `$promptify prompt-only Export filtered rows across all pages. Keep columns A and C.` | Preserve the explicit pagination and column decisions in the checks. |
 | `$promptify fix one typo in the help text` | Four brief blocks with a simple check in Requirements, then one execution question. |

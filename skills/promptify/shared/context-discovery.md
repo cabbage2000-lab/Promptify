@@ -23,11 +23,14 @@ Keep discovery read-only and stop when the relevant question is answered.
 
 ## Where to look
 
-Follow the active host's applicable project instructions (e.g. `AGENTS.md` in
-Codex or `CLAUDE.md` in Claude Code). Target relevant paths, interfaces and
-existing verification guidance. Consult README, build files, CI or tests only
-if they help. Prefer a short summary over raw file contents. Preserve exact
-commands and paths. Reassess scope and risk after discovery.
+Follow applicable project instructions. Within the allowed reads, start with
+the user's checks, then relevant project commands from docs, tests or CI.
+Prefer an existing integration test or real flow that observes the outcome.
+If coverage is missing, describe a minimal reproducible experiment or manual
+observation. Preserve verified commands exactly. When discovery is deferred,
+tell the executor what to locate without guessing paths or commands.
+Drafting describes checks. Run them only during authorized execution.
+Summarize relevant evidence and reassess scope and risk after discovery.
 
 | Task | Useful evidence |
 |---|---|

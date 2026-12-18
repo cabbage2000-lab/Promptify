@@ -4,6 +4,10 @@ Review the installed skill from a user's perspective. Lead with defects by
 severity. Give a triggering request or follow-up, a file and line, observable
 impact and the evidence for each finding. Distinguish observation from inference.
 
+- For routing, authorization, Goal, Handoff, Evolve or checker changes, use a
+  fresh local Codex session for read-only review. Start with the diff and
+  try a plausible wrong answer against each changed check. Recheck fixes
+  against the original example. Keep merge decisions with the maintainer.
 - Treat premature execution, reading outside the chosen mode, leaking sensitive
   data or inferring high-risk approval as serious defects. Check cancellation,
   stale replies and changes of scope.

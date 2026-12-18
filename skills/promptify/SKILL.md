@@ -21,8 +21,7 @@ compact path even if the task itself would normally have a different output.
 - **Brainstorm** — follow `shared/context-discovery.md` and `shared/brainstorm.md`.
   Keep the consensus loop and design gate.
 - **Goal or handoff** — use `shared/context-discovery.md`, `shared/completion.md`
-  and the selected template. Verify handoff progress. Return one paste-ready
-  prompt and stop.
+  and the selected template. Return one paste-ready prompt and stop.
 - **Review, plan or PRD** — use `shared/context-discovery.md` and the matching
   template. Deliver findings first, a staged plan, or a PRD respectively.
   Keep project actions read-only and stop after the requested output.
@@ -31,8 +30,7 @@ compact path even if the task itself would normally have a different output.
   routed template. For Evolve, apply the host rules below.
 
 On confirmed execution use `shared/completion.md` and recheck safety for the
-actual scope. Honor the selected task's stopping point. For high-risk actions,
-analyze impact and get separate explicit approval first.
+actual scope. High-risk actions need impact analysis and separate approval.
 
 Use the user's language for prose unless asked otherwise. Preserve identifiers,
 commands and paths. Follow project instructions and protect unrelated work.

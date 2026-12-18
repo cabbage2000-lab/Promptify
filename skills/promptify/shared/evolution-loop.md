@@ -18,7 +18,9 @@ label the results subjective. Use the same sample, environment and scorer throug
 
 Record the contract, identity of the untouched original, protected inputs and
 stop conditions in `evolve-runs/run_<id>/history.md`. Score the original as gen 0
-once, in history only. Never edit the original, scorer, rubric, fixtures or prior
+once, in history only. Label the generation and actual score together (e.g.
+`gen 0 score 0.5`) so the target cannot be mistaken for a result.
+Never edit the original, scorer, rubric, fixtures or prior
 generations during the run. Check protected inputs against the baseline before
 accepting each score. On drift, stop and report the mismatch without ranking
 that result. Use isolated copies and host permissions where available. Running
