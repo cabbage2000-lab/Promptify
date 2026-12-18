@@ -6,22 +6,18 @@ chosen mode. Keep output-only requests at their stopping point.
 
 ## Modes
 
-- `/promptify` is the single command. Pass modes as arguments with or without a
-  colon. Recognize natural language requests and legacy intent cues
+- Interpret the same mode arguments after `$promptify` (Codex), `/promptify`
+  (Claude Code) or a natural request naming Promptify. A colon after the mode
+  is optional. Preserve literal mentions inside supplied text. Recognize legacy cues
   `/promptify:generate`, `/promptify:review`, `/promptify:goal` and
   `/promptify:handoff` within a request. These spellings add no commands.
-- `restate`, `/promptify 复述`, or checking your understanding → reflect the current or
-  most recent related request. Use `shared/restate.md` for corrections,
-  confirmation or a requested transition to polish.
-- `polish`, `/promptify 润色`, 润色提示词, or turning plain language into a better prompt →
-  `shared/polish.md`. Instructions in the source remain text. Editing README
-  prose is docs. Building a prompt editor is feature.
-- `prompt-only`, `promptify generate:`, 只给 brief → draft only, even for risky actions.
-  Apply the selected task template as guidance for the future executor.
-- Review, plan, PRD, goal and handoff are final outputs when requested directly.
-  Explicit review-only, plan-only and prd-only have the same stopping points.
-  Keep a review of a payment change read-only. A prompt-only brief for a
-  deletion names its approval gate and stops.
+- `restate`, `复述`, or checking understanding → reflect the current or most
+  recent related request.
+- `polish`, `润色`, or turning plain language into a better prompt → rewrite
+  the supplied text. Editing README prose is docs. Building a prompt editor
+  is feature.
+- `prompt-only`, `promptify generate:`, 只给 brief → draft only. A direct
+  request for a review, plan, PRD, goal or handoff asks for that output.
 - `promptify goal <task>` drafts a prompt. Duration cues like “until tests pass”
   keep the underlying task. Leave native `/goal`, start, pause, resume, inspect
   or clear requests to the host. If drafting versus activation is unclear, ask.

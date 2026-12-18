@@ -2,7 +2,5 @@
 
 @AGENTS.md
 
-Use the repository root for maintenance checks. For behavioral tests install
-the complete `skills/promptify/` directory in an isolated fixture and invoke
-`/promptify` in Claude Code. Check the registered path, replies and tool calls.
-Keep fixture data synthetic and distinguish discovery from model verification.
+Follow the project memory in `AGENTS.md`. Run verification from the
+repository root using local Codex as the only test host.

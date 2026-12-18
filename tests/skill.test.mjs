@@ -7,12 +7,18 @@ const shared = skill + '/shared'
 const templates = shared + '/templates'
 const readmes = ['README.md', 'README.zh-CN.md']
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n')
-const templateNames = [
-  'brainstorm', 'bugfix', 'data-analysis', 'docs', 'evolve', 'feature', 'goal',
-  'handoff', 'plan', 'prd', 'prototype', 'refactor', 'review', 'task', 'test',
-]
+// Pin one representative cue per destination. The rest of the prose may change.
+const routes = {
+  brainstorm: 'brainstorm', bugfix: 'debug', 'data-analysis': 'EDA',
+  docs: 'README', evolve: 'evolve', feature: '新增', goal: '生成长期目标提示词',
+  handoff: '会话交接', plan: 'plan-only', prd: 'prd-only', prototype: '原型',
+  refactor: '重构', review: 'review-only', task: 'generic or uncertain task', test: '补测试',
+}
+const templateNames = Object.keys(routes).sort()
 const compact = ['目标：', '模式：', '上下文：', '要求：']
 const prd = ['问题陈述：', '解决方案：', '用户故事：', '实现决策：', '测试决策：', '非目标：', '补充说明：']
+const englishPrd = ['Problem Statement:', 'Solution:', 'User Stories:', 'Implementation Decisions:',
+  'Testing Decisions:', 'Non-Goals:', 'Notes:']
 const labels = {
   goal: ['Scope:', 'Constraints:', 'Done when:', 'Stop if:'],
   handoff: ['Context to read first:', 'Progress so far (do not redo):',
@@ -50,17 +56,61 @@ test('one Markdown skill with resolvable shared references', () => {
   assert.match(entry, /^---\nname: promptify\ndescription: .+\n---\n/)
   assert.doesNotMatch(entry, /templates\/\*|template-authoring\.md|test-plan\.md/)
   for (const ref of ['task-routing', 'safety', 'brief-standard', 'completion', 'context-discovery',
-    'restate', 'polish', 'brainstorm', 'evolution-loop']) {
+    'restate', 'polish', 'brainstorm', 'evolution-loop', 'claude-evolve']) {
     assert.ok(entry.includes('shared/' + ref + '.md'), 'Missing route to ' + ref)
   }
   for (const file of files) {
     const body = read(file)
+    assert.ok(body.trim(), file + ' is empty')
     for (const [, ref] of body.matchAll(/`(?:skills\/promptify\/)?((?:shared\/|templates\/)[\w./-]+\.md)`/g)) {
       const path = (ref.startsWith('shared/') ? skill : shared) + '/' + ref
       assert.ok(files.includes(path), file + ' broken reference ' + ref)
     }
-    assert.doesNotMatch(body, /\$promptify\b|\bCodex\b/, file + ' use the Claude Code entry')
   }
+})
+
+function checkRoutes(body) {
+  const rows = [...body.matchAll(/^\| ([^|]+) \| `templates\/([\w-]+)\.md` \|$/gm)]
+  assert.equal(rows.length, templateNames.length, 'task-routing.md route count')
+  for (const [name, cue] of Object.entries(routes)) {
+    const matches = rows.filter(([, intent]) => intent.split(', ').includes(cue))
+    assert.deepEqual(matches.map(([, , file]) => file), [name], 'task-routing.md cue ' + cue)
+  }
+}
+
+// These are source contracts. The local Codex cases check what actually happens.
+const boundaries = {
+  safety: [/High-risk actions require analysis-first/i, /wait for explicit approval/i, /确认删除/],
+  restate: [/`对` or `yes` acknowledges accuracy/i, /execution only on an explicit choice/i,
+    /clear it when .*declines.*cancels.*new task/i],
+  polish: [/expire the options on cancellation/i, /later bare number cannot reuse/i],
+  brainstorm: [/confirmed scope reduction/i, /obtain approval for the revised design or probe/i],
+  'brief-standard': [/asks whether to execute/i, /only whether to begin impact analysis/i,
+    /omit the execution invitation/i],
+  'templates/review': [/不修改文件/],
+  'templates/plan': [/保持只读/],
+  'templates/prd': [/do not publish, edit files, or begin implementation/i],
+}
+
+function checkBoundaries(name, body) {
+  for (const rule of boundaries[name]) {
+    assert.match(body.replace(/\s+/g, ' '), rule, name + '.md missing ' + rule)
+  }
+}
+
+test('route cues and confirmation boundaries survive independently of inventories', () => {
+  checkRoutes(read(shared + '/task-routing.md'))
+  for (const name of Object.keys(boundaries)) checkBoundaries(name, read(shared + '/' + name + '.md'))
+})
+
+test('reject swapped destinations, blank safety and missing acknowledgement rule', () => {
+  const routing = read(shared + '/task-routing.md')
+  const swapped = routing.replace(/templates\/(feature|review)\.md/g,
+    (_, name) => 'templates/' + (name === 'feature' ? 'review' : 'feature') + '.md')
+  assert.throws(() => checkRoutes(swapped), /task-routing.md cue/)
+  assert.throws(() => checkBoundaries('safety', ''), /safety.md/)
+  const restate = read(shared + '/restate.md').replace(/^.*acknowledges accuracy.*$/mi, '')
+  assert.throws(() => checkBoundaries('restate', restate), /restate.md/)
 })
 
 test('routing and both README inventories match the complete template set', () => {
@@ -119,11 +169,62 @@ test('brief labels and localized examples agree on acceptance and risk', () => {
   }
 })
 
+test('both hosts select one skill and document equivalent modes', () => {
+  const sources = [skill + '/SKILL.md', shared + '/task-routing.md', ...readmes]
+  for (const path of sources) {
+    const body = read(path)
+    for (const term of ['Codex', '$promptify', 'Claude Code', '/promptify']) {
+      assert.ok(body.includes(term), path + ' missing ' + term)
+    }
+  }
+  for (const path of readmes) {
+    const body = read(path)
+    const examples = [...body.matchAll(/^\| `\$promptify([^`]*)` \| `\/promptify([^`]*)` \|/gm)]
+    const modes = examples.map(([, codex, claude]) => {
+      assert.equal(codex, claude, path + ' different mode arguments')
+      return codex.trim().split(' ')[0]
+    })
+    const zh = path.endsWith('zh-CN.md')
+    assert.deepEqual(modes, [zh ? '<任务>' : '<task>', 'prompt-only', zh ? '复述' : 'restate',
+      zh ? '润色' : 'polish', 'review-only', 'plan-only', 'prd-only', 'brainstorm', 'goal', 'handoff'], path)
+  }
+})
+
+test('PRD examples keep undecided storage and deployment in the final section', () => {
+  for (const file of readmes) {
+    const zh = file.endsWith('zh-CN.md')
+    const headings = zh ? prd : englishPrd
+    const topic = read(file).split('### PRD\n')[1]?.split('\n### ')[0]
+    assert.ok(topic, file + ' missing PRD example')
+    const [request, example] = [...topic.matchAll(/```text\n([\s\S]*?)\n```/g)].map(m => m[1])
+    assert.ok(request && example, file + ' missing PRD request or output')
+    checkSections(file, example, headings)
+    const [decisions, notes] = example.split(headings.at(-1))
+    for (const term of zh ? [/存储/, /部署/] : [/storage/i, /deployment/i]) {
+      assert.match(request, term)
+      assert.match(notes, term)
+      assert.doesNotMatch(decisions, term)
+    }
+  }
+})
+
+test('both READMEs link the complete skill for user and project installs', () => {
+  for (const path of readmes) {
+    const blocks = [...read(path).matchAll(/```bash\n([\s\S]*?)\n```/g)].map(m => m[1])
+    const smoke = blocks.find(command => command.startsWith('codex exec '))
+    assert.ok(smoke?.includes('--sandbox read-only'), path + ' missing read-only Codex example')
+    assert.match(smoke, / '\$promptify prompt-only[^']+'$/, path + ' shell must preserve $promptify')
+    for (const dir of ['~/.agents/skills', '.agents/skills', '~/.claude/skills', '.claude/skills']) {
+      const commands = 'mkdir -p ' + dir + '\nln -s ~/promptify/' + skill + ' ' + dir + '/promptify'
+      assert.ok(blocks.includes(commands), path + ' missing whole-skill install under ' + dir)
+    }
+  }
+})
+
 test('public examples and contributor guidance', () => {
   for (const file of readmes) {
     const body = read(file)
     assert.match(body, /\/promptify (?:restate|复述)/)
-    assert.doesNotMatch(body, /\$promptify\b|~\/\.codex\//)
     const review = body.split('### Review\n')[1]?.split('\n### ')[0]
     assert.ok(review && !/^(Goal:|目标：)$/m.test(review), file + ' show actual review findings')
     for (const [, ref] of body.matchAll(/`(skills\/promptify\/[\w./-]+\.md)`/g)) {

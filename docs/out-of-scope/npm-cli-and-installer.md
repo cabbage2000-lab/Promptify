@@ -16,4 +16,4 @@ An npm CLI would create a permanent maintenance surface:
 
 ## Existing Path
 
-Users can clone the repository and link `skills/promptify` into a Claude Code skills directory, or place the repository where the host can load project-level skills. The `shared/` directory must live inside `skills/promptify/` so the skill package is self-contained.
+Link the complete `skills/promptify/` directory at the user or project scope. The [installation guide](../../README.md#installation) covers Codex and Claude Code. Keep `shared/` beside `SKILL.md`.

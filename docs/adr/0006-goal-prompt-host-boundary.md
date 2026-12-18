@@ -4,6 +4,8 @@
 
 Accepted.
 
+[ADR 0008](0008-native-codex-support.md) updates the supported hosts.
+
 ## Context
 
 The name `goal` and routing cues such as "keep going" blurred the distinction between preparing a long-running task contract and activating a host's native Goal. README examples also showed a compact brief even though the template required a goal prompt. Promptify has no runtime that can persist goal state, schedule continuation, or manage budgets.

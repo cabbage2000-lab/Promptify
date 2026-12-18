@@ -1,17 +1,9 @@
-# Codex Adapter Is Out Of Scope
+# Standalone Codex adapter
 
-Promptify will not add a Codex adapter or other non-Claude-Code adapter.
+Promptify supports [Codex and Claude Code with one native skill](../adr/0008-native-codex-support.md).
+Follow the [installation guide](../../README.md#installation) to link the
+complete skill directory and invoke `$promptify` in Codex.
 
-## Why
-
-Promptify is currently a Claude Code skill repository. Adding adapters for other hosts would require host-specific behavior, installation instructions, naming, lifecycle assumptions, and verification.
-
-That would conflict with the current product boundary:
-
-- one skill entry point
-- Markdown shared rules
-- no multi-platform adapter layer
-
-## Existing Path
-
-The concepts in `shared/` are platform-neutral enough for humans to reuse manually, but this repository does not publish or maintain host-specific adapters outside Claude Code.
+A second Codex-specific copy, wrapper CLI or generated adapter is out of
+scope. Both hosts can load the same Markdown. Keeping routing, templates and
+approval rules together prevents conflicting behavior between installations.

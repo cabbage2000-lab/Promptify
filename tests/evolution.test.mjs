@@ -21,9 +21,19 @@ async function simulate(config, records, candidate = { artifact: 'sample', notes
   return { ...result, curve: [...result.curve], calls }
 }
 
-test('both candidate authors have read-only tools', () => {
-  const roles = [...source.matchAll(/^tools: (.+)$/gm)].map(match => match[1])
-  assert.deepEqual(roles, ['Read', 'Read'])
+test('sequential Evolve needs no host definitions or workflow API', () => {
+  const template = readFileSync('skills/promptify/shared/templates/evolve.md', 'utf8')
+  for (const body of [source, template]) {
+    assert.doesNotMatch(body, /\.(?:claude|codex)\/|\bagent\(|\bagentType\b|\bWorkflow\b|evolve-(?:meta|feedback)/)
+  }
+})
+
+test('Claude Code keeps both candidate authors read-only', () => {
+  const guide = readFileSync('skills/promptify/shared/claude-evolve.md', 'utf8').replaceAll('\r\n', '\n')
+  const roles = [...guide.matchAll(/^name: (.+)\ndescription: .+\ntools: (.+)$/gm)]
+  assert.deepEqual(roles.map(([, name, tools]) => [name, tools]), [
+    ['evolve-meta', 'Read'], ['evolve-feedback', 'Read'],
+  ])
 })
 
 test('gen 0 already meets the target', async () => {

@@ -17,8 +17,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 0
       - name: Check skill contracts and simulate Evolve
         run: node --test tests/*.test.mjs
-      - name: Check the diff for whitespace errors
-        run: git diff --check HEAD^ HEAD
+      - name: Check the complete PR or push for whitespace errors
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # A new branch has no previous commit. Compare it with the empty tree.
+          if [[ "$BASE_SHA" =~ ^0+$ ]]; then
+            BASE_SHA=$(git hash-object -t tree /dev/null)
+          fi
+          git diff --check "$BASE_SHA" HEAD

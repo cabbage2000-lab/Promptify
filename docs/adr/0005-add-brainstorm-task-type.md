@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted. [ADR 0009](0009-scope-and-regression-evidence.md) updates the rule for reassessing design tiers.
 
 ## Context
 

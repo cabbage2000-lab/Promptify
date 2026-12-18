@@ -4,6 +4,8 @@
 
 Accepted.
 
+[ADR 0008](0008-native-codex-support.md) updates the supported hosts.
+
 ## Context
 
 Promptify converts short developer intent into a structured, context-aware brief. The project works best when its behavior is easy to inspect, edit, and copy as Markdown.

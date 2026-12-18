@@ -13,7 +13,8 @@ Each compact template should preserve these blocks unless the task type explicit
 
 Add `假设：` only when the task type commonly has ambiguity that must be surfaced.
 Use `验收：` / `Acceptance` for complex, long-running, multi-criterion or high-risk
-briefs. Pair each expected result with a reproducible check. For simple tasks
+briefs. Follow `shared/brief-standard.md` for outcomes and counterexamples
+and `shared/context-discovery.md` for choosing checks. For simple tasks
 keep the check under `要求：`. Add `安全门禁：` for high-risk operations.
 
 The selected mode controls the output. Review, plan and brainstorm use the
@@ -47,4 +48,4 @@ Before finishing a template change, verify:
 - Mode semantics still match `SKILL.md` and the selected shared source.
 - High-risk execution routes through analysis-first. Drafted prompts include the applicable safety gate for the future executor.
 - The template does not imply files were changed in prompt-only, review-only, or plan-only mode.
-- The template does not add unsupported product surface such as an npm CLI, web UI, hosted service, MCP indexer, or non-Claude-Code adapter.
+- The template does not add unsupported product surface such as an npm CLI, web UI, hosted service, MCP indexer, or host adapter.

@@ -2,11 +2,9 @@
 
 [简体中文](README.zh-CN.md)
 
-Promptify is a Claude Code skill. Describe a problem with `/promptify` to get a task brief with scope and checks before deciding whether to execute.
+Promptify is a skill for Codex and Claude Code. Describe a problem to get a task brief with scope and checks before deciding whether to execute.
 
-```text
-/promptify Fix double-clicking Save creating two records
-```
+Try `$promptify Fix duplicate records when I double-click Save` in Codex or `/promptify Fix duplicate records when I double-click Save` in Claude Code.
 
 ```text
 Goal:
@@ -19,35 +17,42 @@ Context:
 Check the Save handler, request processing and existing tests.
 
 Requirements:
-Compare record counts before and after the fix with the same input.
-Exercise single and double clicks. Limit the change to the duplicate
-submission. Report actual results and any unverified paths.
+Limit changes to the cause of duplicate submissions. Reuse existing checks.
+Report actual results and any unverified paths.
+
+Acceptance:
+- Reproduce the duplicate. Repeat the same double-click after the fix and
+  verify that exactly one new record was stored.
+- A single click still adds one record. A disabled button alone cannot
+  establish how many records were written.
 ```
 
 **Should I proceed with this brief?**
 
 ## When to use it
 
-Use Promptify when a short request involves a complex project, when scope is easy to misunderstand, or when you want to agree on verification up front. Simple edits with clear instructions can go directly to Claude Code.
+Use Promptify when a short request involves a complex project, when scope is easy to misunderstand, or when you want to agree on verification up front. Simple edits with clear instructions can go directly to your assistant.
 
 A compact brief has Goal, Mode, Context and Requirements. Material assumptions appear separately. Complex, multi-criterion, long-running and high-risk briefs include Acceptance. High-risk actions also have a Safety Gate. Each check connects an expected outcome to a way to observe it. Actual results come after execution.
 
+Promptify starts with your verification method and reuses relevant checks from project docs, tests or CI when reads are allowed. If no command is known, the brief describes a reproducible action and the expected result. When project reads are off limits, the executor locates the checks later.
+
 ## Behavior
 
-| Input | Deliverable and stopping point |
-|---|---|
-| `/promptify <task>` | Inspect relevant context read-only, show the brief and wait for consent |
-| `/promptify prompt-only <task>` | Use the request and conversation by default, return the brief and stop |
-| `/promptify restate <request>` | Reflect intent, allow corrections or explicit execution |
-| `/promptify polish <source>` | Offer three standalone rewrites and an optional choice to execute |
-| `/promptify review-only <scope>` | Read-only review, findings first |
-| `/promptify plan-only <task>` | Staged plan with risks and verification |
-| `/promptify prd-only <idea>` | PRD only, no external publication |
-| `/promptify brainstorm <idea>` | Align on intent, then seek design approval at the appropriate scale |
-| `/promptify goal <task>` | One draft goal prompt |
-| `/promptify handoff` | Verify progress and return a continuation prompt for a fresh session |
+| Codex | Claude Code | Deliverable and stopping point |
+|---|---|---|
+| `$promptify <task>` | `/promptify <task>` | Inspect relevant context read-only, show the brief and wait for consent |
+| `$promptify prompt-only <task>` | `/promptify prompt-only <task>` | Use the request and conversation by default, return the brief and stop |
+| `$promptify restate <request>` | `/promptify restate <request>` | Reflect intent, allow corrections or explicit execution |
+| `$promptify polish <source>` | `/promptify polish <source>` | Offer three standalone rewrites and an optional choice to execute |
+| `$promptify review-only <scope>` | `/promptify review-only <scope>` | Read-only review, findings first |
+| `$promptify plan-only <task>` | `/promptify plan-only <task>` | Staged plan with risks and verification |
+| `$promptify prd-only <idea>` | `/promptify prd-only <idea>` | PRD only, no external publication |
+| `$promptify brainstorm <idea>` | `/promptify brainstorm <idea>` | Align on intent, then seek design approval at the appropriate scale |
+| `$promptify goal <task>` | `/promptify goal <task>` | One draft goal prompt |
+| `$promptify handoff` | `/promptify handoff` | Verify progress and return a continuation prompt for a fresh session |
 
-Output follows the language of the request and preserves commands, paths and identifiers. Pass modes as arguments to the single `/promptify` command. A colon is optional.
+Output follows the language of the request and preserves commands, paths and identifiers. Both forms load the same `SKILL.md`. The colon after a mode is optional.
 
 ## Installation
 
@@ -57,28 +62,55 @@ Clone Promptify to a stable location such as `~/promptify`.
 git clone https://github.com/cabbage2000-lab/Promptify.git ~/promptify
 ```
 
-For personal use across projects, link the whole skill directory under `~/.claude/skills/`.
+Choose one scope per tool. Check for an existing Promptify skill first to avoid duplicates. Link the entire `skills/promptify/` directory to keep `SKILL.md` and `shared/` together.
+
+### Codex
+
+Follow the [Codex skills guide](https://developers.openai.com/codex/skills/) for local discovery. To use the skill across projects, run the following commands.
+
+```bash
+mkdir -p ~/.agents/skills
+ln -s ~/promptify/skills/promptify ~/.agents/skills/promptify
+```
+
+For one project, run these commands from its root.
+
+```bash
+mkdir -p .agents/skills
+ln -s ~/promptify/skills/promptify .agents/skills/promptify
+```
+
+In Codex CLI, look for `promptify` in `/skills` or type `$` to select it. Restart Codex if the skill is missing.
+
+For a read-only check from a project directory, quote the prompt so your shell preserves `$promptify`.
+
+```bash
+codex exec --ephemeral --sandbox read-only --json '$promptify prompt-only: Fix duplicate saves. Do not read the project.'
+```
+
+### Claude Code
+
+For personal use across projects, run these commands.
 
 ```bash
 mkdir -p ~/.claude/skills
 ln -s ~/promptify/skills/promptify ~/.claude/skills/promptify
 ```
 
-For use in a single project, create the link from that project's root.
+For one project, run these commands from its root.
 
 ```bash
 mkdir -p .claude/skills
 ln -s ~/promptify/skills/promptify .claude/skills/promptify
 ```
 
-Choose one installation scope. Linking the entire skill directory keeps `SKILL.md` and `shared/` together.
-
 ## Usage
 
-Start Claude Code in your working project and invoke the skill with `/promptify <task>`. You can also ask for Promptify by name in a natural-language request.
+Enter `$promptify` in Codex or `/promptify` in Claude Code in your project's chat. The examples below work with either prefix. You can also ask for Promptify by name in a natural-language request.
 
 ```text
-/promptify Fix the login failure message
+$promptify Fix the login failure message
+$promptify restate: I want to summarize next week’s inventory alerts
 promptify: review the current changes
 promptify: turn the current discussion into a PRD
 promptify: implementation plan for team template overrides
@@ -105,7 +137,7 @@ Use `/promptify restate what you think I want` to check an earlier request. Add 
 ### Prompt Polish
 
 ```text
-/promptify polish: Help me figure out why sales dropped this week.
+$promptify polish: Help me figure out why sales dropped this week.
 ```
 
 1. **Default recommendation**　Compare this week's sales with a comparable period. Use the available data to locate where most of the decline occurred and distinguish supported explanations from hypotheses.
@@ -155,11 +187,12 @@ State assumptions about the time window, unit of analysis and retention definiti
 
 ### Evolve
 
-`/promptify Optimize this classification prompt to 90% accuracy`
+`$promptify evolve: Optimize this classification prompt to 90% accuracy`
 
 Agree on a scoring command or fixed rubric, cost, budget and files before starting. The default limit is three candidate generations. If the untouched original scores 92% at gen 0, report success without generating a candidate.
 
-Execution creates two read-only candidate authors, `evolve-meta.md` and `evolve-feedback.md`, in the target project's `.claude/agents/`. A script in `.claude/workflows/` coordinates the run when Workflow is available. Otherwise the main session runs the steps in order. A separate evaluator records candidate copies and evidence in `evolve-runs/run_<id>/` and keeps scoring inputs fixed.
+- **Codex** generates and evaluates candidates in sequence in the current conversation. Only copies and evidence under `evolve-runs/run_<id>/` are written. No agent definitions or tool configuration are needed.
+- **Claude Code** sets up two read-only candidate authors under `.claude/agents/` in the target project. A script under `.claude/workflows/` coordinates the run when Workflow is available. Otherwise the main session runs the steps in order. The scoring rules and run layout are the same.
 
 Stop on reaching the target, spending the budget or seeing two generations without improvement over the best score. Resume an interrupted run from a validated checkpoint. Report verified scores, the best generation, its diff and resume instructions. Replacing the original requires separate consent.
 
@@ -184,32 +217,32 @@ A fictional example shows how a review leads with the finding.
 Input:
 
 ```text
-promptify prd-only: turn "team template overrides" into a PRD
+promptify prd-only: Team maintainers can override the default template for their team. Fall back to the default otherwise. Limit this to team overrides. Storage and deployment are undecided.
 ```
 
 Example output:
 
 ```text
 Problem Statement:
-Teams want to maintain overrideable brief template rules for specific projects or teams while keeping the default templates available.
+Team maintainers want to customize their team's brief template while keeping the default available.
 
 Solution:
-Define template override loading order, scope, conflict handling, and fallback behavior.
+Use the team's template when configured. Otherwise use the default.
 
 User Stories:
-As a team maintainer, I can provide custom templates for team projects and keep using defaults when no override is configured.
+As a team maintainer, I can replace my team's template without changing the templates other teams use.
 
 Implementation Decisions:
-Prefer a Markdown-first override convention without introducing a service, database, or runtime sync.
+Team scope and fallback behavior are settled. The technical approach is open.
 
 Testing Decisions:
-Use documentation examples and template checks to cover default behavior, override behavior, override conflicts, and missing fallback.
+Configure template A for the first team only. With the same input, verify that the first team uses A and the second uses the default.
 
 Non-Goals:
-No web UI, cloud sync, permission system, or cross-platform adapter.
+Individual and project overrides are outside this request.
 
 Notes:
-PRD mode stops after generating the document and does not automatically enter implementation.
+Storage and deployment remain open decisions.
 ```
 
 ### High-Risk Task
@@ -251,15 +284,15 @@ Scope:
 - Locate the Save handler and tests. Limit changes to this logic and regression cases.
 
 Constraints:
-- Preserve single clicks and unrelated work. Investigate in-scope uncertainty
-  and use evidence to choose the next step. Continue after repeated failures
-  if a useful new experiment remains.
+- Preserve single clicks and unrelated work. Choose reversible implementation
+  details within scope. Continue while a useful new experiment remains.
+- Never weaken assertions or skip failed checks to claim success.
 
 Done when:
 1. Reproduce the duplicate, then repeat the same input after the fix.
    A double-click now creates one record.
-2. A single click still creates one record. All constraints hold. Report
-   changes, checks, actual results and residual risks.
+2. A single click still creates one record. For each case, report the check
+   and observed record count on the final version, changes and residual risks.
 
 Stop if:
 - A decision, change to acceptance, wider scope or risky operation requires
@@ -274,7 +307,7 @@ Submit the draft separately. The `/goal` prefix and English labels are output co
 
 `/promptify handoff`
 
-This example assumes the session verified a change and an outstanding test failure.
+In this example the Save handler changed after the single-click test passed.
 
 ```text
 Continue the duplicate-save fix. Single and double clicks should each create one record.
@@ -283,13 +316,15 @@ Context to read first:
 - Run git status and git diff to verify the handler and test changes.
 
 Progress so far (do not redo):
-- The Save handler changed. The single-click test passed.
+- The single-click test passed before the verified change to the Save handler.
 
 Where it stopped:
-- The double-click test still observes two records.
+- A double-click still creates two records. The earlier single-click result
+  only covers the previous version. The new handler needs a fresh check.
 
 Next:
-- Trace both requests to see if a second submission path exists.
+- Trace both requests. After the fix, recheck how many records are stored
+  for both a single click and a double-click.
 
 Constraints:
 - Limit changes to the affected logic and regression tests. Preserve
@@ -333,7 +368,7 @@ Tests: claim conflicts, release, timeout reclaim.
 Design gate: once you approve this design, it can become a brief for execution, or be turned into a plan / PRD.
 ```
 
-No implementation happens before the design gate passes. Hidden complexity (such as needing a new service) stops the flow and upgrades the tier to architectural, which requires 2-3 options with tradeoffs and section-by-section confirmation.
+If the work needs a new service, pause and compare architectural options. If the user narrows the scope to a local change in an existing flow, reuse settled answers and propose a bounded design. The revised design still needs approval. Implementation requires a separate request.
 
 ## Supported Task Types
 
@@ -361,8 +396,10 @@ No implementation happens before the design gate passes. Hidden complexity (such
 
 ## Project boundaries and verification
 
-Install just the Markdown in `skills/promptify/` with its `shared/` directory intact. Claude Code is the supported host and release verification target. Promptify has no npm CLI, installer, other host adapter, web UI, runtime service, database, cloud sync, telemetry or MCP indexer.
+Install just the Markdown in `skills/promptify/` with its `shared/` directory intact. Local Codex is the sole test host for installation, behavior and release verification. Promptify has no npm CLI, installer, host adapter, web UI, runtime service, database, cloud sync, telemetry or MCP indexer.
 
 Maintainers run `node --test tests/*.test.mjs` and `git diff --check HEAD` at the repository root. Node.js is only used for repository checks. Every PR runs `Promptify checks`. Verify routing, tool calls and actual outcomes separately using the [test plan](skills/promptify/shared/test-plan.md).
+
+For an optional multi-turn check, run `node tests/local-codex.mjs acknowledge confirm correct` with local Codex. It uses model quota and synthetic files. Review the replies and tool calls alongside the [sample report in Chinese](docs/behavior-regression-report.md).
 
 See the [glossary](skills/promptify/shared/glossary.md), [template guide](skills/promptify/shared/template-authoring.md), [architecture decisions](docs/adr/) and [out-of-scope directions](docs/out-of-scope/). Releases follow SemVer in [CHANGELOG.md](CHANGELOG.md).

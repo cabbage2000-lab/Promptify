@@ -12,15 +12,21 @@ existing decisions. This conversation adapts the Superpowers brainstorming skill
 2. Use only “Reflect the user's intent” in `shared/restate.md`. Separate facts
    from assumptions and invite correction. One confirmation establishes
    understanding. It does not approve execution.
-3. Carry the agreed intent into every design choice. Flag any choice that
-   depends on a new assumption.
+3. For a narrow change, compare a matching input and its nearest non-match
+   with current behavior. Apply an input condition to the original value
+   unless the user specifies a processed value. Normalization can merge
+   distinct inputs. Preserve the non-match's old result and leave any
+   broader behavior out of acceptance checks until confirmed.
 
 ## Scale and design gate
 
 Use minimal read-only discovery to check whether the affected flow exists.
-Choose the lightest fitting tier, taking the heavier one if uncertain.
-If hidden complexity appears, pause and upgrade the tier. Never downgrade
-during the session.
+Choose the lightest tier supported by the evidence. Ask about an unresolved
+choice only if it changes the design. Pause and upgrade if new dependencies
+or risks emerge. A confirmed scope reduction can justify a lighter tier
+once the work that required the heavier tier is excluded. Explain the change,
+reuse settled answers and obtain approval for the revised design or probe.
+No tier change grants permission to implement or bypass safety checks.
 
 | Tier | Proposal | Approval and next step |
 |---|---|---|

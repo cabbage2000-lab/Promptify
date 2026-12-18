@@ -4,6 +4,8 @@
 
 Accepted.
 
+[ADR 0008](0008-native-codex-support.md) updates the supported hosts.
+
 ## Context
 
 Promptify generates a compact brief from short developer intent. The brief tells the future executor what to do, what to inspect, and how to verify. Across templates, recurring constraints already exist in scattered form: "do not expand requirements", "do not refactor unrelated modules", "reproduce before fixing", "verify with relevant commands".
