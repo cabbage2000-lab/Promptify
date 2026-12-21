@@ -6,39 +6,30 @@ Promptify uses this file as the canonical version record. Versions follow SemVer
 - MINOR: new templates, modes, or notable workflow behavior.
 - MAJOR: breaking layout or behavior changes.
 
-## Unreleased
+## 0.10.0 - 2026-12-21
+
+### Added
+
+- Codex and Claude Code now share the same skill directory, modes and templates. Invoke `$promptify` in Codex or `/promptify` in Claude Code. Codex runs Evolve in the current session without installing agents or workflows.
+- Repository checks cover both installation guides, template routing, confirmation rules and simulated Evolve runs. Local Codex scenarios cover skill discovery, duplicate installations, file access, authorization and verification evidence.
 
 ### Changed
 
 - Restate and polish can now consult relevant project sources read-only to clarify everyday requests. Skip discovery for wording-only and self-contained requests or when the user restricts access. Reading a file to carry out the task still waits for consent.
-- Keep corrections and verified context when moving from restatement to rewriting. Clarifying scope or acknowledging a reflection does not authorize execution.
-- Present prompt-only as a brief output option. Retire standalone review and plan templates while honoring existing read-only requests. Focus handoff on moving verified progress between sessions and hosts.
-- Preserve user motivations and write portable prompt-only briefs. Allow a single best rewrite and retire stale choices after corrections.
-- Verify that relevant assertions ran. Keep revoked approvals and current evidence in handoffs while omitting incidental file contents.
-- Describe dependencies, shared resources and integration checks for multi-stage plans and goals.
+- Keep corrections and verified context when moving from restatement to rewriting. Clarifying scope or acknowledging a reflection does not authorize execution. Ask for just the best version to get a single rewrite.
+- Use `prompt-only` as a brief output option. The standalone review and plan templates have been retired. Existing `review-only` and `plan-only` requests still return read-only results.
+- Load rules for the selected mode. Briefs preserve your motivation and use project checks and counterexamples. Complex, multi-criterion, long-running or risky briefs include a separate Acceptance section.
+- Verify that relevant assertions ran. Goal drafts preserve acceptance criteria. Multi-stage plans and goals describe dependencies, shared resources and integration checks.
+- Handoffs carry verified progress, stale results, pending decisions and revoked permissions across sessions and hosts. They omit incidental file contents.
+- Brainstorm can return to a smaller design when you narrow the scope and remove the extra dependencies. Revised designs still require approval. Prototypes follow the project's design and stack.
 - Compare raw Evolve scores in the agreed direction (`maximize` or `minimize`). Preserve units and constraints on resume.
-- Exercise scope changes, file access, placeholder tests, independent review and authorization contradictions in local Codex scenarios and repository controls.
-
-- Use verified project checks and counterexamples in briefs. Preserve acceptance standards in goal drafts and identify stale results in handoffs.
-- Centralize ordinary brief confirmation in the shared standard. Brainstorm can return to a smaller design when the user narrows the scope and the extra dependencies are gone. Revised designs still require approval.
-- Load only the selected mode's rules. Use a separate Acceptance block for complex, multi-criterion, long-running or risky briefs.
-- Share completion and authorization rules across execution, goal prompts and handoffs. Retain the user's scope and require evidence for every completed criterion.
-- Prototype briefs follow the project's design and stack.
 
 ### Fixed
 
-- Flag altered budgets, false activation and authorization claims, premature answers, missing reads and inconsistent baseline evidence in the local Codex observer.
-- Keep storage and deployment open in both PRD examples. Check whitespace across the entire push to main, including earlier commits.
+- Retire stale rewrite choices after corrections or cancellation. Keep undecided storage and deployment choices open in PRD examples.
 - Stop Evolve at a qualifying baseline, handle interrupted generation and scoring, and replay validated checkpoints within the agreed budget.
 - Separate read-only candidate authors from scoring, and check for changes to protected inputs.
-- Show findings directly in both README review examples.
-
-### Added
-
-- Add local Codex checks for installation scope, duplicate skills, automatic selection, command reuse and rechecking after an edit.
-- Check intent-to-template mappings and confirmation rules, with negative controls. Collect repeatable multi-turn evidence using local Codex from `tests/`.
-- Codex support through `$promptify`, using the same skill, modes and templates as Claude Code's `/promptify`. Codex runs Evolve sequentially without installing agents or workflows.
-- Repository-only PR checks for skill structure, both hosts' installation examples, template inventories, specialized output labels and simulated Evolve runs. Use local Codex as the sole host for all tests and release verification.
+- Flag altered budgets, false activation and authorization claims, premature answers, missing reads and inconsistent baseline evidence in local Codex checks. Check whitespace across the entire push to main.
 
 ## 0.9.0 - 2026-12-14
 
