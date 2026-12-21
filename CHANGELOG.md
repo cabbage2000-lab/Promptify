@@ -10,6 +10,9 @@ Promptify uses this file as the canonical version record. Versions follow SemVer
 
 ### Changed
 
+- Restate and polish can now consult relevant project sources read-only to clarify everyday requests. Skip discovery for wording-only and self-contained requests or when the user restricts access. Reading a file to carry out the task still waits for consent.
+- Keep corrections and verified context when moving from restatement to rewriting. Clarifying scope or acknowledging a reflection does not authorize execution.
+- Present prompt-only as a brief output option. Retire standalone review and plan templates while honoring existing read-only requests. Focus handoff on moving verified progress between sessions and hosts.
 - Preserve user motivations and write portable prompt-only briefs. Allow a single best rewrite and retire stale choices after corrections.
 - Verify that relevant assertions ran. Keep revoked approvals and current evidence in handoffs while omitting incidental file contents.
 - Describe dependencies, shared resources and integration checks for multi-stage plans and goals.

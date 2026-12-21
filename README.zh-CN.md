@@ -2,7 +2,34 @@
 
 [English](README.md)
 
-Promptify 是 Codex 和 Claude Code 共用的技能。用一句话描述问题，先看包含目标、范围和验收方法的任务 brief，再决定是否执行。
+Promptify 是 Codex 和 Claude Code 共用的技能。用自己的话描述问题，先核对 AI 的理解，或直接拿到一段可复制的提示词。需要约定范围和验收方法时，可以生成任务 brief。
+
+同一句话，可以按需要选择一种用法。
+
+```text
+$promptify 复述：订单页明明筛了，导出怎么还是啥都有？
+$promptify 润色：订单页明明筛了，导出怎么还是啥都有？我想让它按筛选结果导出。
+```
+
+在 Claude Code 中把 `$promptify` 换成 `/promptify` 即可。两个入口共用同一套规则，可以独立使用复述、润色或 brief。
+
+## 结合项目理解你的话
+
+复述和润色先看对话。遇到「咱们项目这个导出」这样的描述，如果代码能解释具体行为，Promptify 会按需只读核对相关代码、测试或文档。它会区分你遇到的问题、项目里能核实的事实和需要你决定的范围。
+
+例如，假设订单列表传了 `salesZone`，导出 Excel 时没有传这个字段，项目也没规定导出页数。复述可能是这样。
+
+> 你希望导出的订单符合列表上选的销售区域。现在列表查询传了区域条件 `salesZone`，导出请求没带这个条件，这可能解释了你看到的现象。
+>
+> 导出时，你希望只包含当前页，还是包含所有页中符合筛选条件的订单？
+
+回复「所有页」只确定范围。Promptify 会更新复述，等你明确说「确认并执行」后才开始做。也可以先说「确认后再润色，只给最佳版本」，确认理解后得到一段可复制的提示词。
+
+> 修复订单导出未沿用列表销售区域筛选条件的问题。导出所有页中符合 `salesZone` 条件的订单。用跨两页的匹配订单和一条其他区域的订单验证，核对 Excel 中的订单编号与全部匹配项一致。
+
+注明「不读项目」或「只改措辞」即可跳过项目核对。独立的写作请求也无需查看项目。如果请求是「读取 `notes.md` 并总结」，读文件本身属于任务，复述和润色期间不会提前打开它。核对上下文时不会启动应用、跑测试或改文件。
+
+## 生成任务 brief
 
 在 Codex 中输入 `$promptify 修复双击保存时创建两条记录的问题`，在 Claude Code 中输入 `/promptify 修复双击保存时创建两条记录的问题`。
 
@@ -40,18 +67,18 @@ Promptify 优先采用你指定的验证方法，再从允许读取的项目文�
 
 | Codex | Claude Code | 交付和停止位置 |
 |---|---|---|
-| `$promptify <任务>` | `/promptify <任务>` | 按需只读了解项目，展示 brief，等待执行确认 |
-| `$promptify prompt-only <任务>` | `/promptify prompt-only <任务>` | 默认只用请求和对话，给出 brief 后结束 |
-| `$promptify 复述 <需求>` | `/promptify 复述 <需求>` | 核对目标，可纠正或明确选择执行 |
+| `$promptify 复述 <需求>` | `/promptify 复述 <需求>` | 结合上下文核对理解，接受纠正，等明确执行指令 |
 | `$promptify 润色 <原文>` | `/promptify 润色 <原文>` | 默认三个版本，可指定数量和重点 |
-| `$promptify review-only <范围>` | `/promptify review-only <范围>` | 只读审查，先列发现 |
-| `$promptify plan-only <任务>` | `/promptify plan-only <任务>` | 只给分阶段计划、风险和检查方式 |
-| `$promptify prd-only <需求>` | `/promptify prd-only <需求>` | 只交付 PRD，不发布到外部系统 |
+| `$promptify <任务>` | `/promptify <任务>` | 按需只读了解项目，展示 brief，等待执行确认 |
 | `$promptify brainstorm <想法>` | `/promptify brainstorm <想法>` | 先对齐理解，再按规模确认设计 |
+| `$promptify prd-only <需求>` | `/promptify prd-only <需求>` | 只交付 PRD，不发布到外部系统 |
 | `$promptify goal <任务>` | `/promptify goal <任务>` | 只起草一份目标提示词 |
-| `$promptify handoff` | `/promptify handoff` | 核实进度，生成一份可交给新会话的提示词 |
+| `$promptify handoff` | `/promptify handoff` | 核实进度，交给新会话或另一个宿主 |
+| `$promptify evolve <目标>` | `/promptify evolve <目标>` | 约定评分、预算和文件，确认后按指标迭代 |
 
 输出语言跟随请求，命令、路径和技术标识保持原样。两种写法使用同一个 `SKILL.md`，模式后面的冒号可省略。
+
+只要 brief 时可加输出选项 `prompt-only`，默认只用请求和对话，交付后结束。日常审查和规划可直接交给宿主。旧写法 `review-only` 和 `plan-only` 仍兼容，分别只读返回审查发现和分阶段计划，不执行改动。
 
 ## 安装
 
@@ -110,14 +137,13 @@ ln -s ~/promptify/skills/promptify .claude/skills/promptify
 ```text
 $promptify 修复登录失败提示
 $promptify 复述：我想统计下周的库存预警
-promptify：当前改动 review 一下
+promptify：润色，只给最佳版本，修复导出没有沿用订单列表筛选的问题
 promptify：把当前讨论整理成 PRD
-promptify：支持团队模板覆盖的实现计划
 promptify：帮我想想怎么做团队知识库，还没想清楚
 /promptify goal: 起草长期目标提示词，补齐 Promptify 安装说明并验证两种安装方式
 ```
 
-默认流程先展示紧凑 brief，再询问是否执行。Prompt-only、review-only、plan-only、PRD、goal 和 handoff 请求在交付所选产物后结束。头脑风暴先通过对话澄清想法，设计获认可后再提供后续选项。
+默认流程先展示紧凑 brief，再询问是否执行。PRD、goal 和 handoff 在交付所选产物后结束。头脑风暴先通过对话澄清想法，设计获认可后再提供后续选项。
 
 ## 示例
 
@@ -204,22 +230,6 @@ $promptify 润色：帮我看看这周销量为什么降了。
 `/promptify 重构订单状态计算逻辑，保持行为不变`
 
 用同一组正常与边界输入，对照修改前后的状态、返回值和副作用。标明无法验证的路径。
-
-### Plan
-
-`$promptify plan-only Web 认证从 v1 迁到 v2，v1 下月停用。已登录用户保持登录，移动端不改。`
-
-计划说明有效会话兼容性等前置条件，哪些检查可以并行准备、哪些改动涉及共享接口，以及如何在停用 v1 后验证完整流程。工期和灰度比例缺少依据时保留为待定项。只交付计划，不启动任务。
-
-### Review
-
-`/promptify review-only 审查 CSV 导出改动`
-
-结合项目审查标准，从原始需求核对实际结果、失效证据和被削弱的检查。以下为虚构示例。
-
-> **高风险**　`src/export.ts:42` 在导出时忽略用户可见范围。只允许查看 A 的账号可能导出 B。建议复用列表的访问条件，并用这两条数据补回归测试。
->
-> **验证范围**　只读核对了查询代码。上述触发条件来自代码推断，尚未实际导出文件。
 
 ### PRD
 
@@ -378,10 +388,8 @@ skill 会一次只问一个聚焦问题（目的、受众、约束、成功标�
 | Evolve（进化优化） | `skills/promptify/shared/templates/evolve.md` |
 | Refactor | `skills/promptify/shared/templates/refactor.md` |
 | Test | `skills/promptify/shared/templates/test.md` |
-| Review | `skills/promptify/shared/templates/review.md` |
 | Docs | `skills/promptify/shared/templates/docs.md` |
 | PRD | `skills/promptify/shared/templates/prd.md` |
-| Plan | `skills/promptify/shared/templates/plan.md` |
 | Goal prompt | `skills/promptify/shared/templates/goal.md` |
 | 会话交接（换会话续跑） | `skills/promptify/shared/templates/handoff.md` |
 | 头脑风暴（想法转设计） | `skills/promptify/shared/templates/brainstorm.md` |

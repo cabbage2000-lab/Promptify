@@ -1,6 +1,6 @@
 ---
 name: promptify
-description: Turn short requests into verifiable briefs before execution. Use for Promptify, intent checks, prompt rewrites, and goal or handoff drafts. Leave ordinary coding, review and planning requests alone unless the user asks for Promptify or a brief.
+description: Restate everyday requests in project context, polish prompts and draft verifiable briefs before execution. Use for Promptify, intent checks, prompt rewrites, goal drafts and handoffs. Leave ordinary coding, review and planning requests alone unless the user asks for Promptify or a brief.
 ---
 
 # Promptify
@@ -17,16 +17,17 @@ Select the requested output before inspecting the project. Read only the
 sources for that path. An explicit request for a brief about a task uses the
 compact path even if the task itself would normally have a different output.
 
-- **Restate or polish** — follow `shared/restate.md` or `shared/polish.md`
-  for the request and pending replies. Defer project access until execution.
+- **Restate or polish** — follow `shared/context-discovery.md` and the selected
+  `shared/restate.md` or `shared/polish.md`. Use project context only to clarify
+  intent. Keep the underlying task pending through clarification and corrections.
 - **Brainstorm** — follow `shared/context-discovery.md` and `shared/brainstorm.md`.
   Keep the consensus loop and design gate.
 - **Goal or handoff** — use `shared/context-discovery.md`, `shared/completion.md`
   and the selected template. Return one paste-ready prompt and stop.
-- **Review, plan or PRD** — use `shared/context-discovery.md` and the matching
-  template. Deliver findings first, a staged plan, or a PRD respectively.
-  In plans keep dates, durations and rollout percentages open unless supported.
-  Keep project actions read-only and stop after the requested output.
+- **PRD** — use `shared/context-discovery.md` and `shared/templates/prd.md`.
+  Deliver the document without publishing or implementing it.
+- For a direct review or plan, follow the read-only compatibility rules in
+  `shared/task-routing.md` and `shared/context-discovery.md`, then stop.
 - **Compact brief** — follow the output and stopping rules in
   `shared/brief-standard.md`. Use `shared/context-discovery.md` and the one
   routed template. For Evolve, apply the host rules below.

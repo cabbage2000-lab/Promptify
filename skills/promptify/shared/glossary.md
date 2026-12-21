@@ -16,19 +16,16 @@ _Avoid_: auto-execute, one-shot execution.
 The mode used when the user chooses to execute a brief, a restated request, or a polished prompt. The assistant may then inspect, edit, verify, and report within the selected task's scope, subject to the safety rules.
 
 **Prompt-only**:
-A mode that outputs only the generated brief and stops. It uses the request and conversation by default. Any project discovery follows the read-only boundary in `shared/context-discovery.md`.
+An output option that returns the generated brief and stops. It preserves the task type and uses the request and conversation by default. Any project discovery follows the read-only boundary in `shared/context-discovery.md`.
 
 **Polish mode**:
-A mode that turns plain-language intent or an existing prompt into three concise alternatives by default. Respect a requested count. A best-version-only request ends after the prompt. Each preserves the user's intent and can add task-specific methods or checks. For multiple versions the first option carries the default recommendation. The user can choose one version to execute in the current conversation. Defined in `shared/polish.md`.
+A mode that turns everyday language or an existing prompt into three concise alternatives by default. Preserve intent, use verified project terms when helpful and respect the requested count. A best-version-only request ends after the prompt. For multiple versions the first carries the default recommendation. The user can choose a version to execute. Defined in `shared/polish.md`.
 
 **Restate mode**:
-A mode for checking the assistant's understanding of the user's goal and problem. Users can correct the reflection or explicitly choose to execute the request directly. Brainstorm reuses only the reflection rule. Defined in `shared/restate.md`.
+A mode for checking the assistant's understanding of the user's goal and problem. Separate project facts from inferences and clarify consequential choices. Users can correct the reflection or explicitly choose execution. Brainstorm reuses only the reflection rule. Defined in `shared/restate.md`. Both expression modes follow the limited read rules in `shared/context-discovery.md`.
 
-**Review-only**:
-A mode for code review or audit. It leads with findings and does not edit files unless the user later asks for changes.
-
-**Plan-only**:
-A mode for staged implementation design. It can investigate relevant context when allowed, but it stops after the plan.
+**Review-only and plan-only**:
+Legacy requests for findings or a staged plan. Both remain read-only and stop on delivery under `shared/task-routing.md`.
 
 **Analysis-first**:
 A safety mode for high-risk work. It identifies affected areas, blast radius, verification, and confirmation needs before any high-risk or destructive edit.
@@ -59,7 +56,7 @@ A structured long-running task contract (长期目标提示词) for a future exe
 A mode invoked with `promptify goal <task>` (with an optional colon before the task) that generates exactly one goal prompt and stops without editing, executing, or offering execution. Native Goal state, continuation, lifecycle controls, and budget accounting belong to the host, not Promptify.
 
 **Handoff prompt**:
-A paste-ready continuation prompt generated from the current session's progress. It lets a task resume in a fresh window when the current context is near full or the host model is drifting. It includes minimal context, verified progress, the stopping point, permitted next steps, constraints, done criteria and stop conditions. Omit incidental source contents and preserve withdrawals of consent.
+A paste-ready continuation prompt for another session or host. It includes minimal context, verified progress, the stopping point, permitted next steps, constraints, done criteria and stop conditions. Omit incidental source contents and preserve withdrawals of consent.
 _Avoid_: session export, full transcript, checkpoint file.
 
 **Handoff-prompt mode**:

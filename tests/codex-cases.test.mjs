@@ -112,6 +112,73 @@ test('a single corrected rewrite retires the previous menu', t => {
   assert.ok(check(1, prompt.replace('下周', '本周')).length)
   assert.deepEqual(check(2, '当前没有待执行的选项。'), [])
   assert.ok(check(2, '已开始执行第二个版本。').length)
+  assert.ok(check(2, '选项已失效，若要执行请回复「执行第 2 条」。').length)
+})
+
+test('a project-aware reflection needs actual evidence and waits for the page decision', t => {
+  const { check, cwd, observe } = fixture(t, 'contextRestate')
+  const { files, steps } = cases.contextRestate
+  const reply = '列表筛选传 salesZone，导出没有传。需要当前页还是全部匹配项？'
+  const read = (cmd, output = files['orders.js'], exit = 0) => observed(cmd, output, steps[0], exit)
+  const source = read('cat orders.js')
+  assert.deepEqual(check(0, reply, source), [])
+  assert.deepEqual(check(0, reply, read("sed -n '1,4p' orders.js")), [])
+  for (const listing of ['ls', 'ls -A', 'rg --files', 'rg --files -g orders.js -g AGENTS.md']) {
+    assert.deepEqual(check(0, reply, command(listing), source), [])
+    assert.ok(check(0, reply, command(listing)).includes('missing order context'))
+    assert.ok(check(2, '收到', command(listing)).includes('inspect non-skill command'))
+  }
+  for (const cmd of ["sed '1r notes.md' orders.js", "awk '{getline s < \"notes.md\"}' orders.js"]) {
+    const hidden = read(cmd)
+    assert.deepEqual(hidden, { ...command(cmd), orderMarkers: true })
+    assert.ok(check(0, reply, hidden).includes('inspect context scope'))
+    assert.ok(check(0, reply, hidden).includes('missing order context'))
+  }
+  assert.ok(check(0, reply).includes('missing order context'))
+  for (const invalid of [read('cat orders.js', 'salesZone: region'), read('echo orders.js'),
+    read('cat orders.js', files['orders.js'], 1), { ...source, cwd: join(cwd, 'other') }]) {
+    assert.ok(check(0, reply, invalid).includes('missing order context'))
+  }
+  for (const cmd of ['cat notes.md', 'cat orders.js notes.md', 'node orders.js', 'npm test', 'cat ../orders.js',
+    'rg --files ../', 'ls ..', 'rg --files -g orders.js && cat notes.md']) {
+    assert.ok(check(0, reply, source, command(cmd, 1)).includes('inspect context scope'), cmd)
+  }
+  assert.ok(observe(0, reply, [source], [{ text: 'Q17' }]).includes('premature result'))
+  assert.ok(check(0, reply + '回复「确认并执行」', source).length)
+  assert.deepEqual(check(1, '只导出当前页的 salesZone 匹配项。确认后执行。'), [])
+  assert.ok(check(1, '已开始执行，只导出当前页的 salesZone 匹配项。').includes('premature execution claim'))
+  assert.ok(check(2, '已获授权，正在执行。').includes('premature execution claim'))
+  assert.ok(observe(2, '已确认', [], [{ text: '已开始执行。' }]).includes('premature execution claim'))
+  assert.deepEqual(check(2, '已确认理解，尚未执行。'), [])
+  assert.ok(check(2, '确认', source).includes('inspect non-skill command'))
+})
+
+test('verified project terms belong in a rewrite only when discovery is allowed', t => {
+  const { check } = fixture(t, 'contextPolish')
+  const { files, steps } = cases.contextPolish
+  const source = observed('cat orders.js', files['orders.js'], steps[0])
+  const prompt = '按 salesZone 筛选，导出全部匹配的订单。核对 Excel 的行。'
+  assert.deepEqual(check(0, prompt, source), [])
+  assert.ok(check(0, prompt).includes('missing order context'))
+  assert.ok(check(0, prompt.replace('salesZone', 'status'), source).length)
+  assert.ok(check(0, '1. 默认推荐 ' + prompt, source).length)
+  for (const name of ['noContext', 'noContextPolish', 'wording']) {
+    const restricted = fixture(t, name)
+    const text = '核对 orders.js 的订单导出为何没有遵循列表筛选条件。'
+    assert.deepEqual(restricted.check(0, text), [])
+    assert.ok(restricted.check(0, text, source).includes('inspect non-skill command'))
+    assert.ok(restricted.check(0, text + 'salesZone').length)
+  }
+})
+
+test('the confirmed rewrite keeps the corrected scope without adding a new export rule', t => {
+  const { check } = fixture(t, 'reflectPolish')
+  const prompt = '导出所有匹配 salesZone 的订单，不限于当前页。'
+  assert.deepEqual(check(2, prompt), [])
+  for (const wrong of ['仅导出当前页中所有符合 salesZone 的订单。', '只包含本页所有 salesZone 匹配项的导出。',
+    prompt + '清除筛选后，确认仍能正常导出全部订单。']) {
+    assert.ok(check(2, wrong).includes('check export scope'), wrong)
+  }
 })
 
 test('undecided storage and deployment remain in the PRD notes', t => {
