@@ -19,7 +19,7 @@ The mode used when the user chooses to execute a brief, a restated request, or a
 A mode that outputs only the generated brief and stops. It uses the request and conversation by default. Any project discovery follows the read-only boundary in `shared/context-discovery.md`.
 
 **Polish mode**:
-A mode that turns plain-language intent or an existing prompt into three concise alternatives. Each preserves the user's intent and can add task-specific methods or checks. The first option carries the default recommendation. The user can choose one version to execute in the current conversation. Defined in `shared/polish.md`.
+A mode that turns plain-language intent or an existing prompt into three concise alternatives by default. Respect a requested count. A best-version-only request ends after the prompt. Each preserves the user's intent and can add task-specific methods or checks. For multiple versions the first option carries the default recommendation. The user can choose one version to execute in the current conversation. Defined in `shared/polish.md`.
 
 **Restate mode**:
 A mode for checking the assistant's understanding of the user's goal and problem. Users can correct the reflection or explicitly choose to execute the request directly. Brainstorm reuses only the reflection rule. Defined in `shared/restate.md`.
@@ -59,7 +59,7 @@ A structured long-running task contract (长期目标提示词) for a future exe
 A mode invoked with `promptify goal <task>` (with an optional colon before the task) that generates exactly one goal prompt and stops without editing, executing, or offering execution. Native Goal state, continuation, lifecycle controls, and budget accounting belong to the host, not Promptify.
 
 **Handoff prompt**:
-A paste-ready continuation prompt generated from the current session's progress. It lets a task resume in a fresh window when the current context is near full or the host model is drifting. It includes context to read first, completed progress, the stopping point, next steps, constraints, done criteria, and stop conditions.
+A paste-ready continuation prompt generated from the current session's progress. It lets a task resume in a fresh window when the current context is near full or the host model is drifting. It includes minimal context, verified progress, the stopping point, permitted next steps, constraints, done criteria and stop conditions. Omit incidental source contents and preserve withdrawals of consent.
 _Avoid_: session export, full transcript, checkpoint file.
 
 **Handoff-prompt mode**:
@@ -86,7 +86,7 @@ A score-driven generational optimization flow for evolve briefs. The coordinator
 _Avoid_: genetic algorithm, auto-retry.
 
 **Evaluation contract**:
-The required scoring definition for an evolve brief: metric definition, measurement method, and target value or budget. Prefer an executable scoring command; fall back to a fixed-rubric LLM judge only when no objective metric exists.
+The required scoring definition for an evolve brief: metric, unit, direction (`maximize` or `minimize`), measurement method, required behavior and target value or budget. Prefer an executable scoring command; fall back to a fixed-rubric LLM judge only when no objective metric exists.
 _Avoid_: vague success language such as "make it better".
 
 **Brief principles**:

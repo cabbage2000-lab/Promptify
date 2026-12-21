@@ -42,7 +42,7 @@ Avoid repeating failed attempts or fitting to one sample. Leave all files alone.
 
 Generate `.claude/workflows/evolve-<artifact-slug>.js` with a literal
 `export const meta` first, containing a name and description. Pass the run ID,
-budget and optional target through `args`. Coordinate agents with the shared
+budget, direction and optional target through `args`. Coordinate agents with the shared
 loop. Delegate file access to agents.
 
 - For a fresh candidate, call `agent()` with `agentType` set to `evolve-meta`

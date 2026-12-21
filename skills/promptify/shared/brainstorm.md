@@ -12,11 +12,9 @@ existing decisions. This conversation adapts the Superpowers brainstorming skill
 2. Use only “Reflect the user's intent” in `shared/restate.md`. Separate facts
    from assumptions and invite correction. One confirmation establishes
    understanding. It does not approve execution.
-3. For a narrow change, compare a matching input and its nearest non-match
-   with current behavior. Apply an input condition to the original value
-   unless the user specifies a processed value. Normalization can merge
-   distinct inputs. Preserve the non-match's old result and leave any
-   broader behavior out of acceptance checks until confirmed.
+3. Reuse confirmed intent. Resolve factual questions through permitted
+   reads. For narrow changes, contrast one affected example with the nearest
+   unaffected case. Preserve behavior outside the confirmed scope.
 
 ## Scale and design gate
 

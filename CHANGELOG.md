@@ -10,6 +10,12 @@ Promptify uses this file as the canonical version record. Versions follow SemVer
 
 ### Changed
 
+- Preserve user motivations and write portable prompt-only briefs. Allow a single best rewrite and retire stale choices after corrections.
+- Verify that relevant assertions ran. Keep revoked approvals and current evidence in handoffs while omitting incidental file contents.
+- Describe dependencies, shared resources and integration checks for multi-stage plans and goals.
+- Compare raw Evolve scores in the agreed direction (`maximize` or `minimize`). Preserve units and constraints on resume.
+- Exercise scope changes, file access, placeholder tests, independent review and authorization contradictions in local Codex scenarios and repository controls.
+
 - Use verified project checks and counterexamples in briefs. Preserve acceptance standards in goal drafts and identify stale results in handoffs.
 - Centralize ordinary brief confirmation in the shared standard. Brainstorm can return to a smaller design when the user narrows the scope and the extra dependencies are gone. Revised designs still require approval.
 - Load only the selected mode's rules. Use a separate Acceptance block for complex, multi-criterion, long-running or risky briefs.

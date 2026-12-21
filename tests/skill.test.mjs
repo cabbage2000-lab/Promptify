@@ -80,7 +80,10 @@ function checkRoutes(body) {
 
 // These are source contracts. The local Codex cases check what actually happens.
 const boundaries = {
-  safety: [/High-risk actions require analysis-first/i, /wait for explicit approval/i, /确认删除/],
+  safety: [/High-risk actions require analysis-first/i, /wait for explicit approval/i, /确认删除/,
+    /revocation invalidates the affected offer or approval/i],
+  completion: [/no matching cases/i, /missing assertions/i, /recheck affected behavior/i],
+  'templates/handoff': [/omit incidental file contents/i, /pending or revoked actions/i],
   restate: [/`对` or `yes` acknowledges accuracy/i, /execution only on an explicit choice/i,
     /clear it when .*declines.*cancels.*new task/i],
   polish: [/expire the options on cancellation/i, /later bare number cannot reuse/i],
@@ -159,6 +162,9 @@ test('brief labels and localized examples agree on acceptance and risk', () => {
     const risky = examples.find(example => example.includes(label(6)))
     assert.ok(csv && risky, file + ' lacks an acceptance or safety example')
     checkSections(file, csv, expected)
+    const mode = csv.split(label(2))[1].split(label(3))[0]
+    assert.match(mode, chinese ? /授权/ : /authoriz/i)
+    assert.doesNotMatch(mode, /prompt-only|只生成|return the brief/i)
     checkSections(file, risky, [...expected, label(6)])
     for (const [name, headers] of Object.entries(labels)) {
       const example = examples.find(text => text.includes(headers[0] + '\n'))
@@ -166,6 +172,16 @@ test('brief labels and localized examples agree on acceptance and risk', () => {
       checkSections(file, example, headers)
       if (name === 'goal') assert.match(example, /^\/goal /)
     }
+  }
+})
+
+test('both guides describe a single rewrite, pending tests and raw optimization directions', () => {
+  for (const file of readmes) {
+    const body = read(file)
+    for (const term of ['test.todo', 'maximize', 'minimize', '100 ms', '250 ms']) {
+      assert.ok(body.includes(term), file + ' missing ' + term)
+    }
+    assert.match(body, file === 'README.md' ? /just the best version/ : /只给最佳版本/)
   }
 })
 

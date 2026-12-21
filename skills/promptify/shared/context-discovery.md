@@ -26,6 +26,9 @@ Keep discovery read-only and stop when the relevant question is answered.
 Follow applicable project instructions. Within the allowed reads, start with
 the user's checks, then relevant project commands from docs, tests or CI.
 Prefer an existing integration test or real flow that observes the outcome.
+When project reads are allowed and a check is central to the brief, inspect
+its relevant assertion or configuration. A documented command can point to
+an empty, skipped or unrelated test. State any gap and how to close it.
 If coverage is missing, describe a minimal reproducible experiment or manual
 observation. Preserve verified commands exactly. When discovery is deferred,
 tell the executor what to locate without guessing paths or commands.
@@ -41,7 +44,7 @@ Summarize relevant evidence and reassess scope and risk after discovery.
 | Evolve | Target artifact, fixed evaluation method, target or budget, existing scorer |
 | Refactor | Callers, public behavior, compatibility and baseline comparisons |
 | Test | Existing fixtures, framework, public entry points and failure cases |
-| Review | Requested diff or scope, callers, relevant tests and contracts |
+| Review | Requested scope, applicable review guidance (e.g. `REVIEW.md`), callers, tests and contracts |
 | Docs | Implemented behavior, public paths, examples and limitations |
 | Plan | Dependencies, constraints, verification and rollout risks |
 | PRD | Known user problem, actors, decisions, similar flows and open questions |

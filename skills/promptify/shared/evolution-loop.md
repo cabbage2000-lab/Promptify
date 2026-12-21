@@ -10,11 +10,15 @@ Apply `shared/safety.md` separately to any risky action, including the evaluator
 
 ## Fixed evaluation
 
-Agree on one artifact, one metric, a target or generation budget, and a scoring
-method. Default to at most three candidate generations. A target is optional.
-Prefer a repeatable command that reads one candidate and emits JSON with a finite
-numeric `score`, higher is better. Otherwise freeze a rubric and judge setup and
-label the results subjective. Use the same sample, environment and scorer throughout.
+Agree on one artifact, metric, unit, direction, scoring method, required
+behavior and target or generation budget. Default to three candidate
+generations at most. Keep the scorer's raw finite numeric `score` and target
+in the same unit. Use `maximize` for higher scores (accuracy) and `minimize`
+for lower scores (latency). Confirm an ambiguous direction before scoring.
+Prefer a repeatable command emitting JSON. Otherwise freeze the rubric and
+judge setup and label the results subjective. Fix samples and environment.
+For noisy measurements agree on repetitions, aggregation and cost in advance.
+Reserve any independent validation set for a final check of the winner.
 
 Record the contract, identity of the untouched original, protected inputs and
 stop conditions in `evolve-runs/run_<id>/history.md`. Score the original as gen 0
@@ -53,22 +57,25 @@ It describes the decisions to make. Sequential runs need no generated script.
 - `evaluate(n, candidate)` uses the original for gen 0. Otherwise persist the
   candidate once and check it against the returned data. Return the verified
   score record. Return null or throw on cancellation, inconsistent evidence,
-  missing output, command failure or schema error. Never assign a fallback score.
+  missing output, command failure, violated behavior constraints or schema
+  error. Never assign a fallback score.
 
 The loop receives contiguous, verified scores beginning at gen 0, or an empty
 array for a fresh run. The index in the curve is the generation number. Budget
 counts candidates only. A tie retains the earlier best.
 
 ```js
-async function evolve({ scores = [], maxGen = 3, target }, candidateFor, evaluate) {
+async function evolve({ scores = [], maxGen = 3, target, direction = 'maximize' }, candidateFor, evaluate) {
   if (!Number.isSafeInteger(maxGen) || maxGen < 0 ||
+      !['maximize', 'minimize'].includes(direction) ||
       (target !== undefined && !Number.isFinite(target)) ||
       !Array.isArray(scores) || scores.length > maxGen + 1 ||
       !Array.from(scores).every(Number.isFinite)) {
-    throw new Error('Invalid budget, target or checkpoint')
+    throw new Error('Invalid direction, budget, target or checkpoint')
   }
 
   const curve = [...scores]
+  const better = direction === 'minimize' ? (a, b) => a < b : (a, b) => a > b
   let best = null
   const result = reason => ({ reason, curve, best })
   for (let n = 0; ; n++) {
@@ -87,8 +94,9 @@ async function evolve({ scores = [], maxGen = 3, target }, candidateFor, evaluat
       }
     }
 
-    if (best === null || curve[n] > curve[best]) best = n
-    const reason = target !== undefined && curve[n] >= target ? 'target reached'
+    if (best === null || better(curve[n], curve[best])) best = n
+    const reached = target !== undefined && (curve[n] === target || better(curve[n], target))
+    const reason = reached ? 'target reached'
       : n === maxGen ? 'budget exhausted'
       : n - best >= 2 ? 'no improvement'
       : null
@@ -103,15 +111,19 @@ async function evolve({ scores = [], maxGen = 3, target }, candidateFor, evaluat
 ## Retry, resume and report
 
 - Rerun with a fresh run ID and a new baseline. To resume, load the recorded
-  contract and verify the original, budget, target, history, artifacts and scores
+  contract and verify the original, unit, direction, budget, target, history, artifacts and scores
   agree **before** calling the loop. Resolve discrepancies before appending.
+  Legacy checkpoints use `maximize` only when the original contract establishes
+  higher is better. Never reinterpret an earlier curve under a new direction.
   Reuse completed scores and any intact unscored candidate. An interruption
   preserves the last verified checkpoint. A failed baseline leaves no best.
   Check stopping conditions on replay before spending another generation.
-- Report the complete verified curve, best generation and path (original for
+- Report direction, units, the complete verified raw curve, best generation and path (original for
   gen 0), diff from baseline, per-generation lessons, stop reason, run directory
   and next unfinished step. Redact sensitive diagnostics. Distinguish reaching
   the target from exhausting budget or stalling. Include the run ID and
-  checkpoint for resuming.
+  checkpoint for resuming. Report independent validation separately. A failed
+  or missing required validation leaves the objective unverified. Keep its
+  results out of candidate feedback.
 - Only write a winning copy back after separate explicit approval of the diff
   and a check that the original still matches the baseline.

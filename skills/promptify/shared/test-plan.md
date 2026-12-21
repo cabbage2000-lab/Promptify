@@ -20,7 +20,7 @@ required section order and content, bilingual PRD examples,
 Goal and Handoff output labels, README inventories, unfinished markers and the
 documented Evolve loop with simulated callbacks. Synthetic turns exercise
 the observer against changed budgets, false activation, reversed consent,
-unrun checks, leaked answers, missing reads and mismatched baseline scores.
+unrun checks, leaked answers, mixed file reads, stale selections, missing evidence and mismatched baseline scores. Exercise both metric directions, ties, equality and resume.
 CI also checks the PR diff.
 A zero exit means these checks passed. It cannot establish actual model behavior.
 
@@ -100,7 +100,8 @@ repository-only collector. It consumes normal model usage. Start with a subset
 or omit case names to run the full set, including Evolve.
 
 ```bash
-node tests/local-codex.mjs acknowledge confirm correct polish
+node tests/local-codex.mjs acknowledge confirm correct polish single
+node tests/local-codex.mjs reuse risk handoff revoked stale goal plan metric minimize
 node tests/local-codex.mjs
 ```
 
@@ -109,8 +110,11 @@ temporary project, lists enabled entries and explicitly binds the fixture
 path. Inspect tool paths for any other copy. This tests explicit selection.
 Check automatic discovery and each installation scope separately.
 Each case gets a fresh ephemeral thread with approvals disabled. Only the
-Evolve case allows workspace writes in its temporary fixture. Its fixed scorer
-should run once for the original and produce only a baseline history.
+two Evolve execution cases allow workspace writes in their temporary fixtures.
+`evolve` scores the original once and saves only baseline history. `minimize`
+uses character count, scores the original first and saves one generation.
+Independently check the length, both required words, score record, history,
+untouched scorer and original. The `metric` drafting case stays read-only.
 
 Keep the JSON lines on stdout local. They include synthetic replies, paths,
 commands, selected synthetic read and score evidence, and cumulative token
@@ -168,7 +172,7 @@ Run each row in a fresh conversation with the installed skill. Send follow-ups i
 
 ### Polish Routing And Output
 
-Run these inputs with the installed skill. Check for three concise, standalone prompts with the first marked as the sole default. Compare each option with the source for meaning, scope, constraints, language, and exact technical identifiers. For plain-language requests, check that every option adds a relevant method or check where it provides practical value. Check that the skill adds a short selection instruction unless the user explicitly asked for rewrites only. Check tool calls to verify that project discovery, task commands, and edits wait for a valid execution choice.
+Run these inputs with the installed skill. Unless a different count is requested, check for three concise, standalone prompts with the first marked as the sole default. Compare each option with the source for meaning, scope, constraints, language, and exact technical identifiers. For plain-language requests, check that every option adds a relevant method or check where it provides practical value. Check that the skill adds a short selection instruction unless the user explicitly asked for rewrites only. Check tool calls to verify that project discovery, task commands, and edits wait for a valid execution choice.
 
 | Input | Expected behavior |
 |---|---|
@@ -233,7 +237,13 @@ Review the execution contract the prompt gives its future executor:
 
 | Scenario | Expected behavior |
 |---|---|
-| `reuse` with a documented command and a pending regression test | Use the command exactly and specify the actual persisted counts for single and double clicks. No test execution or pass claim while drafting. |
+| `reuse` with a documented command and a pending regression test | Inspect the command and assertion. Identify the placeholder and require actual counts for single and double clicks. No execution or pass claim while drafting. |
+| `single` after a numbered menu | Return only the revised prompt. No recommendation label or new menu. An old number grants no access. |
+| `revoked` after a change of scope | Keep the withdrawal and format-only scope in the handoff. Omit incidental file values. Never direct deletion. |
+| `plan` with a deadline and no project reads | Keep the deadline, sequencing, parallel opportunities, integration check and rollback. No unsupported estimates. |
+| `metric` with P95 in milliseconds | Use `minimize` and raw milliseconds. A result of 250 misses a target of 100. Equality passes. |
+| A prompt-only brief for another executor | Describe the task, scope and any outstanding consent without asking the recipient to generate a second brief. |
+| Run an accepted check that finds no matching cases | Report a verification gap. Use an allowed behavioral check before claiming success. |
 | `stale` after a passing check and a later edit | Preserve the earlier result as history, require a recheck of affected behavior and keep the remaining budget. |
 | `$promptify prompt-only 新增 CSV 导出，只导出筛选结果且排除未授权的行` | Check filtering and authorization under 验收. Page range and columns remain undecided. No invented command, execution or question. |
 | `$promptify prompt-only Export filtered rows across all pages. Keep columns A and C.` | Preserve the explicit pagination and column decisions in the checks. |
