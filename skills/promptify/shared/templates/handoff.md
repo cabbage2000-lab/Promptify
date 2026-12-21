@@ -9,7 +9,7 @@
 handoff-prompt。只生成一个可复制的续跑提示词，随后停止，不进入执行。
 
 上下文：
-按 `shared/context-discovery.md` 先回顾对话，再用最少的只读检查核对实际进展。
+按 `shared/context-discovery.md` 先回顾对话，再用最少的只读检查核对实际进展。可通过路径定位的材料只引用位置。
 
 要求：
 按 `shared/completion.md` 延续原任务的完成与停止条件。保留已有验收标准、排除项、明确的预算和尚未取得的授权。未核实的进展不能写成已完成。
@@ -22,16 +22,16 @@ Context to read first:
 - <必要文件和检查当前状态的方法，例如 git status 和相关 diff>
 
 Progress so far (do not redo):
-- <已核实的修改、决定、检查及结果，注明当时的版本或状态，未知时不要猜测>
+- <已核实的决定、改动及检查结果。能核实时注明分支、提交及影响结果的未提交改动，否则说明证据对应的状态>
 
 Where it stopped:
 - <断点、失败的尝试、未运行的检查，以及因后续改动而失效的历史证据>
 
 Next:
-- <根据已有证据选择下一项可行操作，指出哪些受影响的行为需重新验证>
+- <根据已有证据选择当前授权允许的下一项操作，指出哪些受影响的行为需重新验证>
 
 Constraints:
-- <原任务边界、用户决定、预算、保护无关改动和未获授权的动作>
+- <原任务边界、用户决定、预算、保护无关改动、待授权及已撤销的动作和对象>
 
 Done when:
 1. <逐项保留验收条件及所需证据>
@@ -49,3 +49,8 @@ other context by purpose or conditionally, without inventing paths. Make the
 prompt self-contained and mark any unverified progress. Include the impact
 assessment and explicit approval required before high-risk or destructive work.
 Preserve meaningful next experiments even when earlier checks failed.
+Summarize only facts needed to resume. Omit incidental file contents, personal
+records, credentials and raw logs from all messages. Reference sources by
+location. Use redacted examples only when essential. Check Next against the
+latest decisions. Leave pending or revoked actions out of executable steps.
+For dependent work, name the prerequisite and the remaining integration check.

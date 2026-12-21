@@ -15,7 +15,9 @@ Add `假设：` only when the task type commonly has ambiguity that must be surf
 Use `验收：` / `Acceptance` for complex, long-running, multi-criterion or high-risk
 briefs. Follow `shared/brief-standard.md` for outcomes and counterexamples
 and `shared/context-discovery.md` for choosing checks. For simple tasks
-keep the check under `要求：`. Add `安全门禁：` for high-risk operations.
+keep the check under `要求：`. Preserve a supplied reason under Goal. State
+how the executor can verify that relevant assertions really ran. In a
+prompt-only brief, describe the future scope without repeating drafting instructions. Add `安全门禁：` for high-risk operations.
 
 The selected mode controls the output. Review, plan and brainstorm use the
 brief as internal guidance. Goal and handoff render only their dedicated

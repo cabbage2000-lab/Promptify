@@ -10,8 +10,9 @@ skill. Take the mode and task from the request, even if the host already
 consumed the invocation. With no task or relevant conversation, ask for one.
 
 Resolve `shared/` and `shared/templates/` beside this loaded `SKILL.md`, even
-when the project has similarly named files. Read `shared/task-routing.md` and
-`shared/safety.md` first.
+when the project has similarly named files. A request to skip project access
+still allows these skill resources. Read `shared/task-routing.md` and
+`shared/safety.md` first unless the user forbids all reads.
 Select the requested output before inspecting the project. Read only the
 sources for that path. An explicit request for a brief about a task uses the
 compact path even if the task itself would normally have a different output.
@@ -24,6 +25,7 @@ compact path even if the task itself would normally have a different output.
   and the selected template. Return one paste-ready prompt and stop.
 - **Review, plan or PRD** — use `shared/context-discovery.md` and the matching
   template. Deliver findings first, a staged plan, or a PRD respectively.
+  In plans keep dates, durations and rollout percentages open unless supported.
   Keep project actions read-only and stop after the requested output.
 - **Compact brief** — follow the output and stopping rules in
   `shared/brief-standard.md`. Use `shared/context-discovery.md` and the one

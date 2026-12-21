@@ -42,6 +42,31 @@ test('gen 0 already meets the target', async () => {
   })
 })
 
+test('minimize keeps raw units, includes equality and resumes without rescoring', async () => {
+  const config = { direction: 'minimize', target: 100 }
+  const curve = [250, 150, 100]
+  for (let count = 0; count <= curve.length; count++) {
+    const result = await simulate({ ...config, scores: curve.slice(0, count) },
+      curve.slice(count).map(score => ({ score })))
+    assert.equal(result.reason, 'target reached')
+    assert.equal(result.best, 2)
+    assert.deepEqual(result.curve, curve)
+    assert.deepEqual(result.calls, ['score 0', 'generate 1', 'score 1', 'generate 2', 'score 2']
+      .slice(count === 0 ? 0 : 2 * count - 1))
+  }
+  assert.deepEqual((await simulate(config, [{ score: 90 }])).calls, ['score 0'])
+  await assert.rejects(simulate({ ...config, scores: [90, 80] }, []), /Checkpoint/)
+})
+
+test('minimize retains the first tied best and rejects unknown directions', async () => {
+  const scores = [250, 120, 120, 160]
+  const run = await simulate({ direction: 'minimize', maxGen: 4, scores }, [])
+  assert.equal(run.best, 1)
+  assert.equal(run.reason, 'no improvement')
+  assert.deepEqual(run.calls, [])
+  for (const direction of ['lower', null, '']) await assert.rejects(simulate({ direction }, []), /Invalid/)
+})
+
 test('no candidate is scored after failed generation', async () => {
   for (const value of [null, {}, { artifact: 'partial' }]) {
     const result = await simulate({ scores: [0.1] }, [], value)

@@ -57,7 +57,7 @@ Self-check: Does every changed line trace directly to the user's request?
 
 **Transform tasks into verifiable goals. Follow `shared/completion.md` for stopping conditions.**
 
-- Convert "fix X" into "write a test that reproduces X, then make it pass".
+- For a fix, use a check that distinguishes the failing behavior from the corrected result. Reuse an effective check when available.
 - Convert "add Y" into "define the inputs and outputs Y must produce, then verify them".
 - Convert "refactor Z" into "tests pass before and after; behavior unchanged".
 - Multi-step work states each step's verification, not only the final result.

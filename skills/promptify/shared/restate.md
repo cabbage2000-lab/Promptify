@@ -12,13 +12,13 @@ If the goal is missing or two plausible readings would change it materially, ask
 
 By default, after each complete reflection in restate mode, add a separate line in the user's language and wait. For example, `回复「确认并执行」即可开始，也可以直接指出需要调整的地方。` or `Reply “Confirm and run” to start, or tell me what to change.`
 
-- If the user asks to polish after confirmation, ask whether the reflection is accurate instead of offering execution. Once confirmed, pass the original request and corrections to `shared/polish.md`, including any “rewrites only” limit. Confirmation here authorizes only the three alternatives.
+- If the user asks to polish after confirmation, ask whether the reflection is accurate instead of offering execution. Once confirmed, pass the original request and corrections to `shared/polish.md`, including the requested count and any “rewrites only” limit. Confirmation here authorizes only rewriting.
 - Otherwise, if the user asks for a reflection only or rules out execution, end after the paragraph.
 - Brainstorm uses only “Reflect the user's intent” above. Follow its own consensus loop and design gate.
 
 ## Handle the reply
 
-- Apply corrections to the original request, reflect the revised understanding, and offer the applicable next step again. Wait for confirmation of the new version. An answer to a clarification question only resolves that question.
+- Apply corrections to the original request. Reflect the change concisely, preserving unchanged constraints and priorities. Offer the applicable next step. Wait for confirmation of the new version. An answer to a clarification question only resolves that question.
 - Keep only the latest offer in this conversation. Clear it when the user accepts, declines (e.g. `先不执行`), cancels, or starts a new task.
 - A bare `对` or `yes` acknowledges accuracy. Start execution only on an explicit choice such as `确认并执行`, `按这个做`, or `Confirm and run` in reply to the latest execution offer.
 

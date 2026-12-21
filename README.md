@@ -33,9 +33,11 @@ Acceptance:
 
 Use Promptify when a short request involves a complex project, when scope is easy to misunderstand, or when you want to agree on verification up front. Simple edits with clear instructions can go directly to your assistant.
 
-A compact brief has Goal, Mode, Context and Requirements. Material assumptions appear separately. Complex, multi-criterion, long-running and high-risk briefs include Acceptance. High-risk actions also have a Safety Gate. Each check connects an expected outcome to a way to observe it. Actual results come after execution.
+A compact brief has Goal, Mode, Context and Requirements. Goal preserves your reason when supplied. Small tasks can use one line per section with a check in Requirements. Material assumptions appear separately. Complex, multi-criterion, long-running and high-risk briefs include Acceptance. High-risk actions also have a Safety Gate. Each check connects an expected outcome to a way to observe it. Actual results come after execution.
 
 Promptify starts with your verification method and reuses relevant checks from project docs, tests or CI when reads are allowed. If no command is known, the brief describes a reproducible action and the expected result. When project reads are off limits, the executor locates the checks later.
+
+During execution, check that the relevant cases actually ran. A suite containing only `test.todo(...)` can exit successfully with zero passing tests. Report the gap and, within scope, add an assertion that catches the bug or observe the real outcome.
 
 ## Behavior
 
@@ -44,7 +46,7 @@ Promptify starts with your verification method and reuses relevant checks from p
 | `$promptify <task>` | `/promptify <task>` | Inspect relevant context read-only, show the brief and wait for consent |
 | `$promptify prompt-only <task>` | `/promptify prompt-only <task>` | Use the request and conversation by default, return the brief and stop |
 | `$promptify restate <request>` | `/promptify restate <request>` | Reflect intent, allow corrections or explicit execution |
-| `$promptify polish <source>` | `/promptify polish <source>` | Offer three standalone rewrites and an optional choice to execute |
+| `$promptify polish <source>` | `/promptify polish <source>` | Default to three rewrites. Specify a count or focus if needed |
 | `$promptify review-only <scope>` | `/promptify review-only <scope>` | Read-only review, findings first |
 | `$promptify plan-only <task>` | `/promptify plan-only <task>` | Staged plan with risks and verification |
 | `$promptify prd-only <idea>` | `/promptify prd-only <idea>` | PRD only, no external publication |
@@ -148,7 +150,7 @@ Reply with 1, 2, or 3 to run that version, or “polish only” to finish.
 
 You can also ask “Polish this prompt” in natural language and describe the task in your own words. Each option is ready to copy and can add relevant methods or checks within your original scope. You can ask for wording changes only.
 
-Include “show rewrites only” in your request to get the three options on their own. For a high-risk task, Promptify assesses the impact after you select a version and asks for explicit confirmation before making changes.
+Include “show rewrites only” to skip the execution offer. Try `$promptify polish, just the best version: Fix duplicate saves on double-click. Emphasize verification.` This returns a single copyable prompt without a numbered menu. Revising or cancelling the request expires the old numbers. For a high-risk task, Promptify assesses the impact after you select a version and asks for explicit confirmation before making changes.
 
 ### Feature
 
@@ -159,7 +161,7 @@ Goal:
 Export only rows that match the filter and are visible to the current user.
 
 Mode:
-Prompt-only. Return the brief.
+Once authorized, implement CSV export and verify the results.
 
 Context:
 At execution, inspect the list query, access checks and existing exports.
@@ -172,6 +174,8 @@ Acceptance:
 - With A and B visible, filter to A. Only A appears in the CSV data rows.
 - Add C, a matching row the user cannot access. The export still contains only A.
 ```
+
+Here `prompt-only` ends the drafting turn. The copied brief carries the future task, limits and pending permissions without asking the recipient to draft it again.
 
 ### Prototype (UI)
 
@@ -191,6 +195,8 @@ State assumptions about the time window, unit of analysis and retention definiti
 
 Agree on a scoring command or fixed rubric, cost, budget and files before starting. The default limit is three candidate generations. If the untouched original scores 92% at gen 0, report success without generating a candidate.
 
+Use `maximize` for accuracy. For a P95 latency limit of 100 ms use `minimize` with raw milliseconds. At 250 ms keep working. At 100 ms the target is met. Check the unit, direction, samples and remaining budget on resume. Reserve any independent validation set for a final check and keep correctness constraints in force.
+
 - **Codex** generates and evaluates candidates in sequence in the current conversation. Only copies and evidence under `evolve-runs/run_<id>/` are written. No agent definitions or tool configuration are needed.
 - **Claude Code** sets up two read-only candidate authors under `.claude/agents/` in the target project. A script under `.claude/workflows/` coordinates the run when Workflow is available. Otherwise the main session runs the steps in order. The scoring rules and run layout are the same.
 
@@ -202,7 +208,15 @@ Stop on reaching the target, spending the budget or seeing two generations witho
 
 Compare states, return values and side effects before and after the change with the same normal and boundary inputs. Identify unverified paths.
 
+### Plan
+
+`$promptify plan-only Move web authentication to v2 before v1 shuts down next month. Keep existing sessions valid and leave mobile unchanged.`
+
+The plan covers prerequisites such as session compatibility, checks that can be prepared in parallel, shared interfaces and an integrated test with v1 unavailable. Estimates and rollout percentages stay open without evidence. Planning stops before execution.
+
 ### Review
+
+Check the original request against the result and look for stale evidence or weakened tests, following applicable project review guidance.
 
 `/promptify review-only Review the CSV export change`
 
@@ -301,11 +315,13 @@ Stop if:
   evidence, unfinished tasks and what would unblock them.
 ```
 
-Submit the draft separately. The `/goal` prefix and English labels are output conventions. Promptify does not activate or manage a host Goal, persist execution state or measure budgets. Explicit limits carry over with a stop condition. “Until tests pass” alone does not request a draft.
+Multi-stage goals retain dependencies, intermediate checks and final integration criteria. Submit the draft separately. The `/goal` prefix and English labels are output conventions. Promptify does not activate or manage a host Goal, persist execution state or measure budgets. Explicit limits carry over with a stop condition. “Until tests pass” alone does not request a draft.
 
 ### Handoff
 
 `/promptify handoff`
+
+Reference files by location. Omit incidental source contents, credentials and personal data. Carry pending and revoked permissions forward. Suggest only steps that remain authorized.
 
 In this example the Save handler changed after the single-click test passed.
 
