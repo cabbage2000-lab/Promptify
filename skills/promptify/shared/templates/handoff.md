@@ -3,7 +3,7 @@
 ## Brief
 
 目标：
-让新会话准确接续当前任务，保留已确认的范围、决定、证据和断点。
+让另一个会话或宿主接续当前任务，保留已确认的范围、决定、证据和断点。
 
 模式：
 handoff-prompt。只生成一个可复制的续跑提示词，随后停止，不进入执行。
@@ -44,6 +44,7 @@ Stop if:
 
 Return one copyable plain-text block. Keep the seven English heading lines
 exactly as shown, including the colons. Use the task's language for prose.
+Do not assume the recipient shares the current host's history, tools or permissions.
 Only require reading files supplied by the user or verified to exist. Describe
 other context by purpose or conditionally, without inventing paths. Make the
 prompt self-contained and mark any unverified progress. Include the impact

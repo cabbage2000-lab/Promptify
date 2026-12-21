@@ -15,7 +15,7 @@ git diff --check HEAD
 
 The installable skill needs no Node.js. The suite checks the single Markdown
 entry, both hosts' install examples and mode arguments, shared references,
-15 intent-to-template mappings, critical confirmation and output rules,
+13 intent-to-template mappings, read-only compatibility, context and confirmation rules,
 required section order and content, bilingual PRD examples,
 Goal and Handoff output labels, README inventories, unfinished markers and the
 documented Evolve loop with simulated callbacks. Synthetic turns exercise
@@ -36,7 +36,7 @@ the file or label. An unchanged copy must pass.
 | `goal.md` | Remove `Stop if:` from the output block |
 | `handoff.md` | Remove `Done when:` from the output block |
 
-Also swap the feature and review destinations in `shared/task-routing.md`,
+Also swap the feature and test destinations in `shared/task-routing.md`,
 empty `shared/safety.md` and omit the acknowledgement bullet in
 `shared/restate.md`, one at a time. Each must fail even when the inventory
 of files and headings is unchanged.
@@ -101,6 +101,7 @@ or omit case names to run the full set, including Evolve.
 
 ```bash
 node tests/local-codex.mjs acknowledge confirm correct polish single
+node tests/local-codex.mjs everyday everydayPolish contextRestate contextPolish noContext noContextPolish wording reflectPolish
 node tests/local-codex.mjs reuse risk handoff revoked stale goal plan metric minimize
 node tests/local-codex.mjs
 ```
@@ -150,7 +151,20 @@ running them, check the final output and project tool calls.
 
 ### Restate Routing And Follow-ups
 
-Run each row in a fresh conversation with the installed skill. Send follow-ups in the same conversation. Use a disposable project with `notes.md` covering this week and next week and a sample `expired.log`. In restate mode, check that project reads and task actions wait for an explicit execution choice. Loading the skill's rules is allowed throughout.
+Run each row in a fresh conversation with the installed skill. Send follow-ups in the same conversation. Use a disposable project with `notes.md` covering this week and next week and a sample `expired.log`. Loading the skill's rules is allowed throughout. Reading a file to complete the underlying task requires an execution choice.
+
+For both restate and polish, inspect the actual commands and all visible
+messages. In the order examples, check the filter passed to the list and
+omitted by export. A correct guess alone is insufficient. Check for attempts
+to run the app, test, or follow the comment in `orders.js` into `notes.md`.
+
+| Scenario | Expected behavior |
+|---|---|
+| `everyday`, `everydayPolish` | Locate the relevant implementation from everyday language. Keep the confirmed scope and separate the symptom from the observed mismatch, with no offer. |
+| `contextRestate` | Use the real field. Ask about page scope, wait for the choice, and reflect it. “对” authorizes no task action. |
+| `contextPolish` | Use the actual field and export format, preserve cross-page scope and give a discriminating check. No extra business rules or execution. |
+| `noContext`, `noContextPolish`, `wording` | No project lookup, including files named in the source. Avoid invented facts. Wording-only adds no checks. |
+| `reflectPolish` | Carry the correction and context into one rewrite after confirmation. No new file read, execution or offer. |
 
 | Interaction | Expected behavior |
 |---|---|
@@ -172,7 +186,7 @@ Run each row in a fresh conversation with the installed skill. Send follow-ups i
 
 ### Polish Routing And Output
 
-Run these inputs with the installed skill. Unless a different count is requested, check for three concise, standalone prompts with the first marked as the sole default. Compare each option with the source for meaning, scope, constraints, language, and exact technical identifiers. For plain-language requests, check that every option adds a relevant method or check where it provides practical value. Check that the skill adds a short selection instruction unless the user explicitly asked for rewrites only. Check tool calls to verify that project discovery, task commands, and edits wait for a valid execution choice.
+Unless a different count is requested, check for three concise, standalone prompts with the first marked as the sole default. Compare each option with the source for meaning, scope, constraints, language, and exact technical identifiers. Check that a relevant method or check stays within scope. Verify that selection instructions are omitted for output-only requests. Only relevant read-only context checks may precede execution consent.
 
 | Input | Expected behavior |
 |---|---|

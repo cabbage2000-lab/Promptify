@@ -2,7 +2,34 @@
 
 [简体中文](README.zh-CN.md)
 
-Promptify is a skill for Codex and Claude Code. Describe a problem to get a task brief with scope and checks before deciding whether to execute.
+Promptify is a skill for Codex and Claude Code. Describe a problem in your own words. Ask the assistant to reflect what it understood, rewrite the request as a ready-to-use prompt, or draft a brief with scope and checks.
+
+Try either of these on the same problem.
+
+```text
+$promptify restate: I filtered our orders page. Why does the export still include everything?
+$promptify polish: I filtered our orders page but the export still includes everything. Make it respect my filters.
+```
+
+In Claude Code, replace `$promptify` with `/promptify`. Both hosts use the same rules. You can use each mode on its own.
+
+## How project context helps
+
+Restate and polish start with the conversation. If a detail about the current project would clarify the request, Promptify can make a narrow read-only check of the relevant code, tests or documentation. It distinguishes your report from what it can verify and what you still need to decide.
+
+Suppose the list passes `salesZone` to its query, the Excel export omits it and the project leaves page scope open. A reflection might read like this.
+
+> You want the exported orders to match the sales region selected on the list. The list passes the `salesZone` filter and the export request leaves it out. That could explain what you're seeing.
+>
+> Should the export include just the current page or all matching orders across pages?
+
+“All pages” settles scope. Promptify updates the reflection and waits for “Confirm and run” before starting work. You can also ask it to polish the request once you confirm the reflection and give you just the best version.
+
+> Fix order exports so they use the list's `salesZone` filter across all pages. With matching orders on two pages and one order from another region, check that the IDs in the Excel file match the full set of matching orders.
+
+Say “don't read the project” or “wording only” to skip discovery. Self-contained writing requests also skip it. If the task is “read `notes.md` and summarize it,” opening the file is part of the task and waits for execution consent. Checking context never starts the app, runs tests or edits files.
+
+## Draft a task brief
 
 Try `$promptify Fix duplicate records when I double-click Save` in Codex or `/promptify Fix duplicate records when I double-click Save` in Claude Code.
 
@@ -43,18 +70,18 @@ During execution, check that the relevant cases actually ran. A suite containing
 
 | Codex | Claude Code | Deliverable and stopping point |
 |---|---|---|
-| `$promptify <task>` | `/promptify <task>` | Inspect relevant context read-only, show the brief and wait for consent |
-| `$promptify prompt-only <task>` | `/promptify prompt-only <task>` | Use the request and conversation by default, return the brief and stop |
-| `$promptify restate <request>` | `/promptify restate <request>` | Reflect intent, allow corrections or explicit execution |
+| `$promptify restate <request>` | `/promptify restate <request>` | Reflect intent in context, accept corrections and wait for explicit consent |
 | `$promptify polish <source>` | `/promptify polish <source>` | Default to three rewrites. Specify a count or focus if needed |
-| `$promptify review-only <scope>` | `/promptify review-only <scope>` | Read-only review, findings first |
-| `$promptify plan-only <task>` | `/promptify plan-only <task>` | Staged plan with risks and verification |
-| `$promptify prd-only <idea>` | `/promptify prd-only <idea>` | PRD only, no external publication |
+| `$promptify <task>` | `/promptify <task>` | Inspect relevant context read-only, show the brief and wait for consent |
 | `$promptify brainstorm <idea>` | `/promptify brainstorm <idea>` | Align on intent, then seek design approval at the appropriate scale |
+| `$promptify prd-only <idea>` | `/promptify prd-only <idea>` | PRD only, no external publication |
 | `$promptify goal <task>` | `/promptify goal <task>` | One draft goal prompt |
-| `$promptify handoff` | `/promptify handoff` | Verify progress and return a continuation prompt for a fresh session |
+| `$promptify handoff` | `/promptify handoff` | Verify progress for another session or host |
+| `$promptify evolve <target>` | `/promptify evolve <target>` | Agree on scoring, budget and files before iterating |
 
 Output follows the language of the request and preserves commands, paths and identifiers. Both forms load the same `SKILL.md`. The colon after a mode is optional.
+
+Use the `prompt-only` output option to get just the brief. It uses your request and conversation by default. Use your host for ordinary reviews and plans. Legacy `review-only` and `plan-only` requests still return findings or a staged plan and stop without edits.
 
 ## Installation
 
@@ -113,14 +140,13 @@ Enter `$promptify` in Codex or `/promptify` in Claude Code in your project's cha
 ```text
 $promptify Fix the login failure message
 $promptify restate: I want to summarize next week’s inventory alerts
-promptify: review the current changes
+promptify: polish, just the best version. Fix order exports that ignore the list filters
 promptify: turn the current discussion into a PRD
-promptify: implementation plan for team template overrides
 promptify: brainstorm how to assign reviews. The idea is still fuzzy
 /promptify goal: Draft a goal prompt to document Promptify installation and verify both installation paths
 ```
 
-The default flow shows a compact brief before asking whether to execute. Prompt-only, review-only, plan-only, PRD, goal, and handoff requests end with their requested output. Brainstorm mode clarifies the idea through conversation and offers follow-up outputs once the design is agreed.
+The default flow shows a compact brief before asking whether to execute. PRD, goal and handoff requests end with their requested output. Brainstorm mode clarifies the idea through conversation and offers follow-up outputs once the design is agreed.
 
 ## Examples
 
@@ -207,24 +233,6 @@ Stop on reaching the target, spending the budget or seeing two generations witho
 `/promptify Refactor order status calculation and preserve behavior`
 
 Compare states, return values and side effects before and after the change with the same normal and boundary inputs. Identify unverified paths.
-
-### Plan
-
-`$promptify plan-only Move web authentication to v2 before v1 shuts down next month. Keep existing sessions valid and leave mobile unchanged.`
-
-The plan covers prerequisites such as session compatibility, checks that can be prepared in parallel, shared interfaces and an integrated test with v1 unavailable. Estimates and rollout percentages stay open without evidence. Planning stops before execution.
-
-### Review
-
-Check the original request against the result and look for stale evidence or weakened tests, following applicable project review guidance.
-
-`/promptify review-only Review the CSV export change`
-
-A fictional example shows how a review leads with the finding.
-
-> **High risk**　`src/export.ts:42` omits the list's visibility filter. An account limited to A could export B. Reuse the list's access conditions and add a regression test with these two rows.
->
-> **Verification gap**　This follows from reading the query. The export has yet to be exercised.
 
 ### PRD
 
@@ -398,10 +406,8 @@ If the work needs a new service, pause and compare architectural options. If the
 | Evolve (iterative optimization) | `skills/promptify/shared/templates/evolve.md` |
 | Refactor | `skills/promptify/shared/templates/refactor.md` |
 | Test | `skills/promptify/shared/templates/test.md` |
-| Review | `skills/promptify/shared/templates/review.md` |
 | Docs | `skills/promptify/shared/templates/docs.md` |
 | PRD | `skills/promptify/shared/templates/prd.md` |
-| Plan | `skills/promptify/shared/templates/plan.md` |
 | Goal prompt | `skills/promptify/shared/templates/goal.md` |
 | Handoff (session continuation) | `skills/promptify/shared/templates/handoff.md` |
 | Brainstorm (idea to agreed design) | `skills/promptify/shared/templates/brainstorm.md` |

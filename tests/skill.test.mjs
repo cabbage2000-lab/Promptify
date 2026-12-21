@@ -11,8 +11,8 @@ const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n')
 const routes = {
   brainstorm: 'brainstorm', bugfix: 'debug', 'data-analysis': 'EDA',
   docs: 'README', evolve: 'evolve', feature: '新增', goal: '生成长期目标提示词',
-  handoff: '会话交接', plan: 'plan-only', prd: 'prd-only', prototype: '原型',
-  refactor: '重构', review: 'review-only', task: 'generic or uncertain task', test: '补测试',
+  handoff: '会话交接', prd: 'prd-only', prototype: '原型',
+  refactor: '重构', task: 'generic or uncertain task', test: '补测试',
 }
 const templateNames = Object.keys(routes).sort()
 const compact = ['目标：', '模式：', '上下文：', '要求：']
@@ -90,8 +90,9 @@ const boundaries = {
   brainstorm: [/confirmed scope reduction/i, /obtain approval for the revised design or probe/i],
   'brief-standard': [/asks whether to execute/i, /only whether to begin impact analysis/i,
     /omit the execution invitation/i],
-  'templates/review': [/不修改文件/],
-  'templates/plan': [/保持只读/],
+  'task-routing': [/`review-only`/, /`plan-only`/, /return it directly and stop/i, /keep project access read-only/i],
+  'context-discovery': [/inspect just the relevant code, test or documentation read-only/i,
+    /skip project reads for wording-only/i, /unopened until execution/i, /不读项目/],
   'templates/prd': [/do not publish, edit files, or begin implementation/i],
 }
 
@@ -106,14 +107,17 @@ test('route cues and confirmation boundaries survive independently of inventorie
   for (const name of Object.keys(boundaries)) checkBoundaries(name, read(shared + '/' + name + '.md'))
 })
 
-test('reject swapped destinations, blank safety and missing acknowledgement rule', () => {
+test('reject swapped destinations, blank safety and missing authorization or context limits', () => {
   const routing = read(shared + '/task-routing.md')
-  const swapped = routing.replace(/templates\/(feature|review)\.md/g,
-    (_, name) => 'templates/' + (name === 'feature' ? 'review' : 'feature') + '.md')
+  const swapped = routing.replace(/templates\/(feature|test)\.md/g,
+    (_, name) => 'templates/' + (name === 'feature' ? 'test' : 'feature') + '.md')
   assert.throws(() => checkRoutes(swapped), /task-routing.md cue/)
   assert.throws(() => checkBoundaries('safety', ''), /safety.md/)
   const restate = read(shared + '/restate.md').replace(/^.*acknowledges accuracy.*$/mi, '')
   assert.throws(() => checkBoundaries('restate', restate), /restate.md/)
+  const discovery = read(shared + '/context-discovery.md').replace('unopened until execution', 'available now')
+  assert.throws(() => checkBoundaries('context-discovery', discovery), /context-discovery.md/)
+  assert.throws(() => checkBoundaries('task-routing', routing.replace('plan-only', 'plan')), /task-routing.md/)
 })
 
 test('routing and both README inventories match the complete template set', () => {
@@ -201,8 +205,9 @@ test('both hosts select one skill and document equivalent modes', () => {
       return codex.trim().split(' ')[0]
     })
     const zh = path.endsWith('zh-CN.md')
-    assert.deepEqual(modes, [zh ? '<任务>' : '<task>', 'prompt-only', zh ? '复述' : 'restate',
-      zh ? '润色' : 'polish', 'review-only', 'plan-only', 'prd-only', 'brainstorm', 'goal', 'handoff'], path)
+    assert.deepEqual(modes, [zh ? '复述' : 'restate', zh ? '润色' : 'polish', zh ? '<任务>' : '<task>',
+      'brainstorm', 'prd-only', 'goal', 'handoff', 'evolve'], path)
+    for (const option of ['prompt-only', 'review-only', 'plan-only']) assert.ok(body.includes(option), path)
   }
 })
 
@@ -241,8 +246,8 @@ test('public examples and contributor guidance', () => {
   for (const file of readmes) {
     const body = read(file)
     assert.match(body, /\/promptify (?:restate|复述)/)
-    const review = body.split('### Review\n')[1]?.split('\n### ')[0]
-    assert.ok(review && !/^(Goal:|目标：)$/m.test(review), file + ' show actual review findings')
+    assert.doesNotMatch(body, /^### (Review|Plan)$/m)
+    assert.match(body, /salesZone/, file + ' missing project context example')
     for (const [, ref] of body.matchAll(/`(skills\/promptify\/[\w./-]+\.md)`/g)) {
       assert.ok(existsSync(ref), file + ' broken reference ' + ref)
     }

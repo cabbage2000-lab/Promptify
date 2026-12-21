@@ -19,8 +19,9 @@ keep the check under `要求：`. Preserve a supplied reason under Goal. State
 how the executor can verify that relevant assertions really ran. In a
 prompt-only brief, describe the future scope without repeating drafting instructions. Add `安全门禁：` for high-risk operations.
 
-The selected mode controls the output. Review, plan and brainstorm use the
-brief as internal guidance. Goal and handoff render only their dedicated
+The selected mode controls the output. Brainstorm uses the brief as internal
+guidance. Direct reviews and plans follow the compatibility rules in
+`shared/task-routing.md`. Goal and handoff render only their dedicated
 prompt sections and apply `shared/completion.md`. Keep their section labels
 and the tests in sync.
 
@@ -49,5 +50,5 @@ Before finishing a template change, verify:
 - The compact core blocks remain present.
 - Mode semantics still match `SKILL.md` and the selected shared source.
 - High-risk execution routes through analysis-first. Drafted prompts include the applicable safety gate for the future executor.
-- The template does not imply files were changed in prompt-only, review-only, or plan-only mode.
+- Output-only requests never imply files were changed.
 - The template does not add unsupported product surface such as an npm CLI, web UI, hosted service, MCP indexer, or host adapter.

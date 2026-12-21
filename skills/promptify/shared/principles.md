@@ -71,8 +71,8 @@ Self-check: After execution, could an outside reader reproduce the verification 
 
 ## How Principles Interact With Modes
 
-- **prompt-only / plan-only / prd-only / goal**: principles still shape the generated contract. The future executor reads them via that output, not via this file.
-- **review-only**: principles 2 and 3 inform what counts as a real finding; principle 4 informs what verification gap to flag.
+- **Drafts** including prompt-only briefs, PRDs and goal prompts carry the relevant principles into the generated text.
+- **Direct reviews and plans** follow the read-only rules in `shared/task-routing.md`. Flag verification gaps and preserve scope.
 - **analysis-first**: principles 1 and 4 are mandatory; the brief must name assumptions, blast radius, and verification before any high-risk edit.
 - **execution-after-confirmation**: all four principles apply during edits and final reporting.
 

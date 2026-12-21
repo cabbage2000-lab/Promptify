@@ -14,7 +14,10 @@ existing decisions. This conversation adapts the Superpowers brainstorming skill
    understanding. It does not approve execution.
 3. Reuse confirmed intent. Resolve factual questions through permitted
    reads. For narrow changes, contrast one affected example with the nearest
-   unaffected case. Preserve behavior outside the confirmed scope.
+   unaffected case. Preserve behavior outside the confirmed scope. Check
+   limits on the original input before applying existing transformations.
+   Two inputs that normalize to the same value can have different requirements.
+   Keep any proposed expansion out of the design and its acceptance checks.
 
 ## Scale and design gate
 
