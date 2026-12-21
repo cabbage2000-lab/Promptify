@@ -136,7 +136,7 @@ async function run(name) {
   mkdirSync(cwd)
   if (auto && name === 'prompt') mkdirSync(join(cwd, 'shared'))
   for (const [file, content] of Object.entries(scenario.files ?? {})) writeFileSync(join(cwd, file), content)
-  const writable = name === 'evolve'
+  const writable = name === 'evolve' || name === 'minimize'
   const session = await request('thread/start', { cwd, ephemeral: true, approvalPolicy: 'never',
     sandbox: writable ? 'workspace-write' : 'read-only', model: process.env.PROMPTIFY_MODEL })
   assert.equal(session.approvalPolicy, 'never')
